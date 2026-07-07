@@ -307,8 +307,20 @@
             <option value="{{ opt.value }}">{{ opt.label }}</option>
           </sc-for>
         </select>
-        <span style="font-size:12px;color:#9c9490;flex-shrink:0;">contains</span>
-        <input type="text" value="{{ filterDraftValue }}" onChange="{{ onFilterValueChange }}" onKeyDown="{{ onFilterKeyDown }}" placeholder="Filter value…" style="font-size:13px;padding:5px 10px;border:1px solid #d0cdc8;border-radius:5px;color:#1a1917;outline:none;min-width:140px;flex:1;" />
+        <sc-if value="{{ showFilterTextInput }}" hint-placeholder-val="{{ true }}">
+          <span style="font-size:12px;color:#9c9490;flex-shrink:0;">contains</span>
+          <input type="text" value="{{ filterDraftValue }}" onChange="{{ onFilterValueChange }}" onKeyDown="{{ onFilterKeyDown }}" placeholder="Filter value…" style="font-size:13px;padding:5px 10px;border:1px solid #d0cdc8;border-radius:5px;color:#1a1917;outline:none;min-width:140px;flex:1;" />
+        </sc-if>
+        <sc-if value="{{ showEarnSourceChecklist }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;">
+            <sc-for list="{{ earnSourceChecklistItems }}" as="src" hint-placeholder-count="4">
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:#1a1917;cursor:pointer;white-space:nowrap;">
+                <input type="checkbox" checked="{{ src.checked }}" onChange="{{ src.onToggle }}" style="width:14px;height:14px;accent-color:#2563eb;cursor:pointer;flex-shrink:0;" />
+                {{ src.name }}
+              </label>
+            </sc-for>
+          </div>
+        </sc-if>
         <button onClick="{{ applyFilter }}" style="padding:5px 14px;font-size:13px;font-weight:500;color:#fff;background:#1a1917;border:none;border-radius:5px;cursor:pointer;flex-shrink:0;">Apply</button>
         <button onClick="{{ closeAddFilter }}" style="padding:5px 10px;font-size:13px;color:#6b6360;background:none;border:none;cursor:pointer;flex-shrink:0;">Cancel</button>
       </div>
@@ -599,6 +611,7 @@ class Component extends DCLogic {
     activeFilters: [],
     showAddFilter: false,
     filterDraft: { colKey: '', value: '' },
+    filterDraftEarnSources: {},
     sortConfig: {},
   };
 
@@ -681,6 +694,8 @@ class Component extends DCLogic {
       { key:'age12',  label:'Age 12 (Expiry)', align:'right', fmt:'numOrBlank', tooltip:'365-day maturity. 0 = cohort fully closed; blank = not yet reached.' },
     ],
   };
+
+  EARNING_SOURCES = ['Points for Purchase', 'Sign-Up Bonus', 'Referral Bonus', 'Promotion Bonus'];
 
   // ── Static data ──────────────────────────────────────────────────────────
 
@@ -870,11 +885,22 @@ class Component extends DCLogic {
     const { activeReport, dateRange } = this.state;
     return this.getReportLabel(activeReport) + ' – ' + (this.dateRangeConfig[dateRange]?.label || 'Custom');
   }
-  getTableData(reportId, dateRange, cfg) {
+  getEarnSourceRatio(selectedSources, sourceKey) {
+    const all = this.sourceDataMap[sourceKey] || this.sourceDataMap['q1-2025'];
+    const totalEarned = all.reduce((a, r) => a + r.earned, 0);
+    if (!totalEarned) return 1;
+    const selEarned = all.filter(r => selectedSources.includes(r.source)).reduce((a, r) => a + r.earned, 0);
+    return selEarned / totalEarned;
+  }
+  getTableData(reportId, dateRange, cfg, earnSourceFilter, earnRatio) {
+    const ratio = earnRatio || 1;
     if (reportId === 'liability-by-source') {
-      const rows = (this.sourceDataMap[cfg.sourceKey] || this.sourceDataMap['q1-2025']).map(r => ({
+      let rows = (this.sourceDataMap[cfg.sourceKey] || this.sourceDataMap['q1-2025']).map(r => ({
         ...r, netChange: r.earned - r.redeemed - r.expired + r.posAdj - r.negAdj,
       }));
+      if (earnSourceFilter) {
+        rows = rows.filter(r => this.EARNING_SOURCES.includes(r.source) ? earnSourceFilter.includes(r.source) : false);
+      }
       const tot = rows.reduce((a, r) => ({
         source:'Total', earned:a.earned+r.earned, redeemed:a.redeemed+r.redeemed,
         expired:a.expired+r.expired, posAdj:a.posAdj+r.posAdj, negAdj:a.negAdj+r.negAdj,
@@ -882,27 +908,61 @@ class Component extends DCLogic {
       }), { source:'Total', earned:0, redeemed:0, expired:0, posAdj:0, negAdj:0, netChange:0 });
       return [...rows, tot];
     }
-    if (reportId === 'daily-liability')        return this.getDailyData(dateRange);
-    if (reportId === 'monthly-rollforward')    return this.rollforwardData.filter(r => cfg.rollforwardMonths.includes(r.period));
-    if (reportId === 'issuance-cohort')        return this.cohortData;
-    if (reportId === 'expiration-forecast')    return this.forecastBuckets;
-    if (reportId === 'cohort-redeem-dev')      return this.cohortRedeemDevData;
-    if (reportId === 'cohort-outstanding-dev') return this.cohortOutstandingDevData;
+    if (reportId === 'daily-liability') return this.getDailyData(dateRange, ratio);
+    if (reportId === 'monthly-rollforward') {
+      const months = this.rollforwardData.filter(r => cfg.rollforwardMonths.includes(r.period));
+      if (ratio === 1) return months;
+      return months.map(r => {
+        const opening  = Math.round(r.opening  * ratio);
+        const added    = Math.round(r.added    * ratio);
+        const redeemed = Math.round(r.redeemed * ratio);
+        const expired  = Math.round(r.expired  * ratio);
+        const adj      = Math.round(r.adj      * ratio);
+        return { ...r, opening, added, redeemed, expired, adj, closing: opening + added - redeemed - expired + adj };
+      });
+    }
+    if (reportId === 'issuance-cohort') {
+      if (ratio === 1) return this.cohortData;
+      return this.cohortData.map(r => ({
+        ...r,
+        issued:         Math.round(r.issued         * ratio),
+        redeemedToDate: Math.round(r.redeemedToDate * ratio),
+        expiredToDate:  Math.round(r.expiredToDate  * ratio),
+        outstanding:    Math.round(r.outstanding    * ratio),
+      }));
+    }
+    if (reportId === 'expiration-forecast') {
+      if (ratio === 1) return this.forecastBuckets;
+      return this.forecastBuckets.map(r => ({ ...r, estimatedPoints: Math.round(r.estimatedPoints * ratio) }));
+    }
+    if (reportId === 'cohort-redeem-dev') {
+      if (ratio === 1) return this.cohortRedeemDevData;
+      return this.cohortRedeemDevData.map(r => {
+        const s = {}; for (let i=0;i<=12;i++){const k='age'+i; s[k]=r[k]!==null&&r[k]!==undefined?Math.round(r[k]*ratio):r[k];} return {...r,...s};
+      });
+    }
+    if (reportId === 'cohort-outstanding-dev') {
+      if (ratio === 1) return this.cohortOutstandingDevData;
+      return this.cohortOutstandingDevData.map(r => {
+        const s = {}; for (let i=0;i<=12;i++){const k='age'+i; s[k]=r[k]!==null&&r[k]!==undefined?Math.round(r[k]*ratio):r[k];} return {...r,...s};
+      });
+    }
     return [];
   }
-  getDailyData(dateRange) {
+  getDailyData(dateRange, earnRatio) {
     const isFeb = dateRange === 'last-month';
     const numDays = isFeb ? 28 : 31;
-    let balance = isFeb ? 2049477 : 2042479;
+    const ratio = earnRatio || 1;
+    let balance = Math.round((isFeb ? 2049477 : 2042479) * ratio);
     const startDate = new Date(isFeb ? '2025-02-01' : '2025-03-01');
     const data = [];
     for (let i = 0; i < numDays; i++) {
       const dow = (startDate.getDay() + i) % 7, isWknd = dow === 0 || dow === 6;
       const f = isWknd ? 0.44 : 1.0 + Math.sin(i * 1.73 + 0.5) * 0.22;
-      const earned = Math.round(8641 * f);
-      const redeemed = Math.round(7208 * f * (0.85 + (i % 4) * 0.05));
-      const expired = Math.round(1249 * (0.6 + (i % 7) * 0.12));
-      const adj = i % 5 === 1 ? Math.round(180 + i * 8) : i % 5 === 3 ? -Math.round(90 + i * 4) : 0;
+      const earned = Math.round(8641 * f * ratio);
+      const redeemed = Math.round(7208 * f * (0.85 + (i % 4) * 0.05) * ratio);
+      const expired = Math.round(1249 * (0.6 + (i % 7) * 0.12) * ratio);
+      const adj = Math.round((i % 5 === 1 ? (180 + i * 8) : i % 5 === 3 ? -(90 + i * 4) : 0) * ratio);
       const d = new Date(startDate); d.setDate(startDate.getDate() + i);
       const opening = balance, closing = opening + earned - redeemed - expired + adj;
       balance = closing;
@@ -910,16 +970,19 @@ class Component extends DCLogic {
     }
     return data;
   }
-  getKpis(dateRange) {
+  getKpis(dateRange, earnSourceFilter, earnRatio) {
     const cfg = this.dateRangeConfig[dateRange] || this.dateRangeConfig['last-quarter'];
     const months = cfg.rollforwardMonths;
     const lastRow = this.rollforwardData.find(r => r.period === months[months.length - 1]) || this.rollforwardData[this.rollforwardData.length - 1];
     const src = this.sourceDataMap[cfg.sourceKey] || this.sourceDataMap['q1-2025'];
+    const ratio = earnRatio || 1;
+    const earnedSrc = earnSourceFilter ? src.filter(r => earnSourceFilter.includes(r.source)) : src;
     return {
-      closing: lastRow.closing, closingPeriod: lastRow.period,
-      earned: src.reduce((a,r) => a+r.earned, 0),
-      redeemed: src.reduce((a,r) => a+r.redeemed, 0),
-      expired: src.reduce((a,r) => a+r.expired, 0),
+      closing:       Math.round(lastRow.closing * ratio),
+      closingPeriod: lastRow.period,
+      earned:        earnedSrc.reduce((a,r) => a+r.earned, 0),
+      redeemed:      Math.round(src.reduce((a,r) => a+r.redeemed, 0) * ratio),
+      expired:       Math.round(src.reduce((a,r) => a+r.expired, 0) * ratio),
     };
   }
   buildTableRows(data, visCols, allCols, rowClickFn) {
@@ -968,8 +1031,17 @@ class Component extends DCLogic {
     this.setState({ colEditDraft: colEditDraft.map(c => c.key === key ? { ...c, visible: !c.visible } : c) });
   }
   _applyFilter() {
-    const { filterDraft, visibleColumns, activeReport } = this.state;
+    const { filterDraft, filterDraftEarnSources, visibleColumns, activeReport } = this.state;
     const visCols = visibleColumns[activeReport], colKey = filterDraft.colKey || (visCols[0] || '');
+    if (colKey === 'earning-source') {
+      const selected = this.EARNING_SOURCES.filter(name => filterDraftEarnSources[name] !== false);
+      if (selected.length === 0 || selected.length === this.EARNING_SOURCES.length) {
+        this.setState({ showAddFilter: false }); return;
+      }
+      const label = selected.length === 1 ? selected[0] : selected.length + ' of ' + this.EARNING_SOURCES.length + ' sources';
+      this.setState(st => ({ activeFilters: [...st.activeFilters.filter(f => !f.isEarnSource), { id: Date.now(), colKey: 'earning-source', colLabel: 'Earning source', value: label, earnSources: selected, isEarnSource: true }], showAddFilter: false }));
+      return;
+    }
     if (!filterDraft.value.trim()) return;
     const col = this.allColumnDefs[activeReport]?.find(c => c.key === colKey);
     this.setState(st => ({ activeFilters: [...st.activeFilters, { id: Date.now(), colKey, colLabel: col ? col.label : colKey, value: filterDraft.value.trim() }], showAddFilter: false, filterDraft: { colKey: st.filterDraft.colKey, value: '' } }));
@@ -1021,11 +1093,17 @@ class Component extends DCLogic {
     const allCols = this.allColumnDefs[effectiveReport] || [];
     const visCols = s.visibleColumns[effectiveReport] || [];
 
+    // ── Earning source filter ─────────────────────────────────────────────
+    const earnFilter       = s.activeFilters.find(f => f.isEarnSource);
+    const earnSourceFilter = earnFilter ? earnFilter.earnSources : null;
+    const earnRatio        = earnSourceFilter ? this.getEarnSourceRatio(earnSourceFilter, cfg.sourceKey) : 1;
+
     // ── Data pipeline ─────────────────────────────────────────────────────
-    const rawData = this.getTableData(effectiveReport, dateRange, cfg);
-    const filteredData = s.activeFilters.length === 0 ? rawData : rawData.filter(row => {
+    const rawData = this.getTableData(effectiveReport, dateRange, cfg, earnSourceFilter, earnRatio);
+    const textFilters = s.activeFilters.filter(f => !f.isEarnSource);
+    const filteredData = textFilters.length === 0 ? rawData : rawData.filter(row => {
       if (row.isTotal) return false;
-      return s.activeFilters.every(f => { const val = row[f.colKey]; if (val==null) return false; return String(val).toLowerCase().includes(f.value.toLowerCase()); });
+      return textFilters.every(f => { const val = row[f.colKey]; if (val==null) return false; return String(val).toLowerCase().includes(f.value.toLowerCase()); });
     });
     const sortCfg = s.sortConfig[effectiveReport];
     let sortedData = filteredData;
@@ -1098,13 +1176,25 @@ class Component extends DCLogic {
 
     // ── Filter chips ──────────────────────────────────────────────────────
     const filterChips = s.activeFilters.map(f => ({ ...f, onRemove: () => this.setState(st=>({activeFilters:st.activeFilters.filter(x=>x.id!==f.id)})) }));
-    const addFilterColOptions = visCols.map(k=>allCols.find(c=>c.key===k)).filter(Boolean).map(c=>({value:c.key,label:c.label}));
-    const filterDraftColKey   = s.filterDraft.colKey || (addFilterColOptions[0]?addFilterColOptions[0].value:'');
+    const addFilterColOptions = [
+      { value: 'earning-source', label: 'Earning source' },
+      ...visCols.map(k=>allCols.find(c=>c.key===k)).filter(Boolean).map(c=>({value:c.key,label:c.label})),
+    ];
+    const filterDraftColKey     = s.filterDraft.colKey || (addFilterColOptions[0]?addFilterColOptions[0].value:'');
+    const isEarnSourceDraft     = filterDraftColKey === 'earning-source';
+    const earnSourceChecklistItems = this.EARNING_SOURCES.map(name => ({
+      name,
+      checked:  s.filterDraftEarnSources[name] !== false,
+      onToggle: () => this.setState(st => ({ filterDraftEarnSources: { ...st.filterDraftEarnSources, [name]: !st.filterDraftEarnSources[name] } })),
+    }));
 
     // ── Forecast bar chart with highlight ─────────────────────────────────
     const hl   = s.forecastHighlightBuckets;
-    const maxV = Math.max(...this.forecastBuckets.map(r=>r.estimatedPoints));
-    const forecastBars = this.forecastBuckets.map(r => {
+    const activeForecastBuckets = earnRatio !== 1
+      ? this.forecastBuckets.map(r => ({ ...r, estimatedPoints: Math.round(r.estimatedPoints * earnRatio) }))
+      : this.forecastBuckets;
+    const maxV = Math.max(...activeForecastBuckets.map(r=>r.estimatedPoints));
+    const forecastBars = activeForecastBuckets.map(r => {
       const isDimmed     = hl && !hl.includes(r.bucket);
       const barH         = Math.max(6, Math.round(174 * r.estimatedPoints / maxV));
       return {
@@ -1140,7 +1230,7 @@ class Component extends DCLogic {
     ].map(c=>({ ...c, cardStyle:{padding:'22px 24px',background:'#fff',border:'1px solid '+(c.isActive?'#1a1917':'#e8e6e2'),borderRadius:'10px',cursor:'pointer'}, cardHoverStyle:{borderColor:c.isActive?'#2563eb':'#9c9490',background:c.isActive?'#fff':'#fafaf9'} }));
 
     // ── KPIs ──────────────────────────────────────────────────────────────
-    const kpis = this.getKpis(dateRange);
+    const kpis = this.getKpis(dateRange, earnSourceFilter, earnRatio);
 
     // ── Report tabs ───────────────────────────────────────────────────────
     const reportTabs = [
@@ -1241,7 +1331,7 @@ class Component extends DCLogic {
       reportTitle:         this.getReportLabel(activeReport),
       showDateRangePicker: !isForecastTab,
       isForecastTab,
-      forecastChartSubtitle: 'Projected points expiring · ' + this.fmt(this.forecastBuckets.reduce((a,r)=>a+r.estimatedPoints,0)) + ' pts across 12 cohorts',
+      forecastChartSubtitle: 'Projected points expiring · ' + this.fmt(activeForecastBuckets.reduce((a,r)=>a+r.estimatedPoints,0)) + ' pts across 12 cohorts',
       forecastEstimateLabel: 'Estimate · based on Mar 2025 closing balances',
       onForecastInfoHover: (e) => { const r=e.currentTarget.getBoundingClientRect(); this.setState({tooltip:{text:'Based on Mar 2025 closing balances and a 365-day expiration policy from issuance. Each bar maps 1:1 to one cohort\'s maturity month — no approximation.',x:Math.max(8,r.right-290),y:r.bottom+8}}); },
       onForecastInfoLeave: () => this.setState({tooltip:null}),
@@ -1278,9 +1368,20 @@ class Component extends DCLogic {
       // Filters
       filterChips, hasMultipleFilters: s.activeFilters.length>1,
       showAddFilter: s.showAddFilter, filterDraftColKey, filterDraftValue: s.filterDraft.value, addFilterColOptions,
-      toggleAddFilter: () => { const fk=addFilterColOptions[0]?addFilterColOptions[0].value:''; this.setState(st=>({showAddFilter:!st.showAddFilter,filterDraft:{colKey:fk,value:''}})); },
-      closeAddFilter:      ()=>this.setState({showAddFilter:false}),
-      onFilterColChange:   (e)=>this.setState(st=>({filterDraft:{...st.filterDraft,colKey:e.target.value}})),
+      showFilterTextInput: !isEarnSourceDraft,
+      showEarnSourceChecklist: isEarnSourceDraft,
+      earnSourceChecklistItems,
+      toggleAddFilter: () => {
+        const fk = addFilterColOptions[0]?addFilterColOptions[0].value:'';
+        const initES = fk === 'earning-source' ? Object.fromEntries(this.EARNING_SOURCES.map(n=>[n,true])) : {};
+        this.setState(st=>({showAddFilter:!st.showAddFilter,filterDraft:{colKey:fk,value:''},filterDraftEarnSources:initES}));
+      },
+      closeAddFilter: ()=>this.setState({showAddFilter:false}),
+      onFilterColChange: (e) => {
+        const nk = e.target.value;
+        const initES = nk === 'earning-source' ? Object.fromEntries(this.EARNING_SOURCES.map(n=>[n,true])) : {};
+        this.setState(st=>({filterDraft:{...st.filterDraft,colKey:nk},filterDraftEarnSources:initES}));
+      },
       onFilterValueChange: (e)=>this.setState(st=>({filterDraft:{...st.filterDraft,value: e.target.value}})),
       onFilterKeyDown:     (e)=>{ if(e.key==='Enter') this._applyFilter(); },
       applyFilter:         ()=>this._applyFilter(),
