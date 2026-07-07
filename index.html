@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+  @keyframes toast-in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes panel-in { from { transform:translateX(100%); } to { transform:translateX(0); } }
+  @keyframes modal-in { from { opacity:0; transform:scale(0.97) translateY(-4px); } to { opacity:1; transform:scale(1) translateY(0); } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#f7f6f3; color:#1a1917; font-family:'Inter',system-ui,-apple-system,sans-serif; }
+  button { cursor:pointer; font-family:inherit; }
+  input, select, textarea { font-family:inherit; }
+  table { border-collapse:collapse; }
+  ::-webkit-scrollbar { width:5px; height:5px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:#d0cdc8; border-radius:3px; }
+</style>
+</helmet>
+
+<sc-if value="{{ showAnyPopover }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closePopovers }}" style="position:fixed;inset:0;z-index:49;"></div>
+</sc-if>
+
+<!-- ══════ HOME ══════ -->
+<sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+<div style="min-height:100vh;background:#f7f6f3;">
+  <nav style="position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid #e8e6e2;height:52px;display:flex;align-items:center;padding:0 28px;">
+    <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:#6b6360;">
+      <span style="font-weight:600;color:#1a1917;">Merchant Portal</span>
+      <span style="color:#d0cdc8;padding:0 2px;">/</span>
+      <span>Loyalty</span>
+      <span style="color:#d0cdc8;padding:0 2px;">/</span>
+      <span style="color:#1a1917;font-weight:500;">Reports</span>
+    </div>
+    <div style="flex:1;"></div>
+    <div style="display:flex;align-items:center;gap:20px;font-size:13px;color:#6b6360;">
+      <span style="cursor:pointer;">Docs</span>
+      <span style="cursor:pointer;">Support</span>
+      <div style="width:30px;height:30px;border-radius:50%;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;cursor:pointer;">MB</div>
+    </div>
+  </nav>
+  <main style="max-width:960px;margin:0 auto;padding:64px 28px;">
+    <div style="margin-bottom:40px;">
+      <div style="font-size:11px;font-weight:600;letter-spacing:0.07em;color:#9c9490;text-transform:uppercase;margin-bottom:10px;">Loyalty</div>
+      <div style="font-size:28px;font-weight:700;color:#1a1917;letter-spacing:-0.02em;margin-bottom:8px;">Reports</div>
+      <div style="font-size:14px;color:#6b6360;">Select a report category to get started.</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;max-width:660px;">
+      <sc-for list="{{ homeCards }}" as="card" hint-placeholder-count="4">
+        <div onClick="{{ card.onClick }}" style="{{ card.cardStyle }}" style-hover="{{ card.cardHoverStyle }}">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px;">
+            <div style="font-size:15px;font-weight:600;color:#1a1917;">{{ card.label }}</div>
+            <sc-if value="{{ card.showBadge }}" hint-placeholder-val="{{ false }}">
+              <span style="flex-shrink:0;font-size:10px;font-weight:600;color:#9c9490;background:#f3f2f0;padding:2px 7px;border-radius:4px;letter-spacing:0.04em;text-transform:uppercase;margin-top:2px;">Soon</span>
+            </sc-if>
+          </div>
+          <div style="font-size:13px;color:#6b6360;line-height:1.55;">{{ card.desc }}</div>
+          <sc-if value="{{ card.isActive }}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top:14px;font-size:12px;font-weight:500;color:#2563eb;">Open →</div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </main>
+</div>
+</sc-if>
+
+<!-- ══════ COMING SOON ══════ -->
+<sc-if value="{{ isComingSoon }}" hint-placeholder-val="{{ false }}">
+<div style="min-height:100vh;background:#f7f6f3;">
+  <nav style="position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid #e8e6e2;height:52px;display:flex;align-items:center;padding:0 28px;">
+    <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:#6b6360;">
+      <span style="font-weight:600;color:#1a1917;">Merchant Portal</span>
+      <span style="color:#d0cdc8;padding:0 2px;">/</span>
+      <span>Loyalty</span>
+      <span style="color:#d0cdc8;padding:0 2px;">/</span>
+      <button onClick="{{ goHome }}" style="color:#6b6360;background:none;border:none;cursor:pointer;font-size:13px;padding:0;font-family:inherit;">Reports</button>
+      <span style="color:#d0cdc8;padding:0 2px;">/</span>
+      <span style="color:#1a1917;font-weight:500;">{{ comingSoonSection }}</span>
+    </div>
+    <div style="flex:1;"></div>
+    <div style="display:flex;align-items:center;gap:20px;font-size:13px;color:#6b6360;">
+      <span style="cursor:pointer;">Docs</span>
+      <span style="cursor:pointer;">Support</span>
+      <div style="width:30px;height:30px;border-radius:50%;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;cursor:pointer;">MB</div>
+    </div>
+  </nav>
+  <main style="max-width:960px;margin:0 auto;padding:100px 28px;text-align:center;">
+    <div style="font-size:13px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#9c9490;margin-bottom:16px;">{{ comingSoonSection }}</div>
+    <div style="font-size:22px;font-weight:700;color:#1a1917;letter-spacing:-0.02em;margin-bottom:10px;">Coming soon</div>
+    <div style="font-size:14px;color:#6b6360;margin-bottom:36px;">This section is under development. Check back soon.</div>
+    <button onClick="{{ goHome }}" style="display:inline-flex;align-items:center;gap:6px;padding:9px 18px;font-size:13px;font-weight:500;color:#374151;background:#fff;border:1px solid #e8e6e2;border-radius:6px;">← Back to Reports</button>
+  </main>
+</div>
+</sc-if>
+
+<!-- ══════ DASHBOARD ══════ -->
+<sc-if value="{{ isDashboard }}" hint-placeholder-val="{{ false }}">
+<div style="min-height:100vh;background:#f7f6f3;">
+  <nav style="position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid #e8e6e2;height:52px;display:flex;align-items:center;padding:0 28px;">
+    <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:#6b6360;">
+      <span style="font-weight:600;color:#1a1917;">Merchant Portal</span>
+      <span style="color:#d0cdc8;padding:0 2px;">/</span>
+      <span>Loyalty</span>
+      <span style="color:#d0cdc8;padding:0 2px;">/</span>
+      <button onClick="{{ goHome }}" style="color:#6b6360;background:none;border:none;cursor:pointer;font-size:13px;padding:0;font-family:inherit;">Reports</button>
+      <span style="color:#d0cdc8;padding:0 2px;">/</span>
+      <span style="color:#1a1917;font-weight:500;">Points Liability</span>
+    </div>
+    <div style="flex:1;"></div>
+    <div style="display:flex;align-items:center;gap:20px;font-size:13px;color:#6b6360;">
+      <span style="cursor:pointer;">Docs</span>
+      <span style="cursor:pointer;">Support</span>
+      <div style="width:30px;height:30px;border-radius:50%;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;cursor:pointer;">MB</div>
+    </div>
+  </nav>
+
+  <main style="max-width:1300px;margin:0 auto;padding:36px 28px 80px;">
+
+    <!-- Hero stat -->
+    <div style="margin-bottom:24px;">
+      <div style="font-size:11px;font-weight:600;letter-spacing:0.07em;color:#9c9490;text-transform:uppercase;margin-bottom:8px;">Points Liability</div>
+      <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;">
+        <div style="font-size:42px;font-weight:700;color:#1a1917;letter-spacing:-0.03em;line-height:1.05;font-variant-numeric:tabular-nums;">{{ kpiClosing }}</div>
+        <div style="font-size:14px;color:#6b6360;padding-bottom:2px;">pts outstanding · as of {{ kpiClosingPeriod }}</div>
+      </div>
+    </div>
+
+    <!-- KPI strip -->
+    <div style="display:flex;gap:0;margin-bottom:28px;border:1px solid #e8e6e2;border-radius:8px;background:#fff;overflow:hidden;">
+      <div style="flex:1;padding:14px 20px;border-right:1px solid #e8e6e2;">
+        <div style="font-size:10.5px;font-weight:600;color:#9c9490;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px;">Points Earned</div>
+        <div style="font-size:19px;font-weight:600;color:#1a1917;letter-spacing:-0.01em;font-variant-numeric:tabular-nums;">{{ kpiEarned }}</div>
+        <div style="font-size:11px;color:#b5b0ab;margin-top:3px;">{{ dateRangeLabel }}</div>
+      </div>
+      <div style="flex:1;padding:14px 20px;border-right:1px solid #e8e6e2;">
+        <div style="font-size:10.5px;font-weight:600;color:#9c9490;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px;">Points Redeemed</div>
+        <div style="font-size:19px;font-weight:600;color:#1a1917;letter-spacing:-0.01em;font-variant-numeric:tabular-nums;">{{ kpiRedeemed }}</div>
+        <div style="font-size:11px;color:#b5b0ab;margin-top:3px;">{{ dateRangeLabel }}</div>
+      </div>
+      <div style="flex:1;padding:14px 20px;">
+        <div style="font-size:10.5px;font-weight:600;color:#9c9490;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px;">Points Expired</div>
+        <div style="font-size:19px;font-weight:600;color:#1a1917;letter-spacing:-0.01em;font-variant-numeric:tabular-nums;">{{ kpiExpired }}</div>
+        <div style="font-size:11px;color:#b5b0ab;margin-top:3px;">{{ dateRangeLabel }}</div>
+      </div>
+    </div>
+
+    <!-- Tabs row -->
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1px solid #e8e6e2;margin-bottom:18px;">
+      <div style="display:flex;gap:0;overflow-x:auto;">
+        <sc-for list="{{ reportTabs }}" as="tab" hint-placeholder-count="5">
+          <button onClick="{{ tab.onClick }}" style="{{ tab.tabStyle }}">{{ tab.label }}</button>
+        </sc-for>
+      </div>
+      <sc-if value="{{ showDateRangePicker }}" hint-placeholder-val="{{ true }}">
+        <div style="position:relative;margin-bottom:9px;flex-shrink:0;margin-left:12px;">
+          <button onClick="{{ toggleDatePicker }}" style="display:flex;align-items:center;gap:6px;padding:6px 11px;font-size:13px;font-weight:500;color:#1a1917;background:#fff;border:1px solid #e8e6e2;border-radius:6px;cursor:pointer;white-space:nowrap;">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="#6b6360"><path d="M5 1.5a.5.5 0 011 0V2h4V1.5a.5.5 0 011 0V2h1.5A1.5 1.5 0 0114 3.5v9A1.5 1.5 0 0112.5 14h-9A1.5 1.5 0 012 12.5v-9A1.5 1.5 0 013.5 2H5V1.5zM3 6h10v6.5a.5.5 0 01-.5.5h-9a.5.5 0 01-.5-.5V6zm0-2.5V5h10v-.5a.5.5 0 00-.5-.5h-9a.5.5 0 00-.5.5z"/></svg>
+            <span>{{ dateRangeLabel }}</span>
+            <span style="font-size:9px;color:#9c9490;">▼</span>
+          </button>
+          <sc-if value="{{ showDatePicker }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;right:0;top:calc(100% + 5px);width:220px;background:#fff;border:1px solid #e8e6e2;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,0.09);z-index:100;padding:5px 0;overflow:hidden;">
+              <sc-for list="{{ datePresets }}" as="preset" hint-placeholder-count="6">
+                <div onClick="{{ preset.onClick }}" style="{{ preset.presetStyle }}">{{ preset.label }}</div>
+              </sc-for>
+              <sc-if value="{{ isCustomRange }}" hint-placeholder-val="{{ false }}">
+                <div style="padding:10px 13px;border-top:1px solid #f0eeeb;margin-top:4px;">
+                  <div style="font-size:10.5px;font-weight:600;color:#9c9490;margin-bottom:7px;text-transform:uppercase;letter-spacing:0.05em;">Custom Range</div>
+                  <div style="display:flex;flex-direction:column;gap:5px;">
+                    <input type="date" value="{{ customStart }}" onChange="{{ onCustomStartChange }}" style="font-size:12px;padding:5px 8px;border:1px solid #e8e6e2;border-radius:4px;color:#1a1917;width:100%;" />
+                    <input type="date" value="{{ customEnd }}" onChange="{{ onCustomEndChange }}" style="font-size:12px;padding:5px 8px;border:1px solid #e8e6e2;border-radius:4px;color:#1a1917;width:100%;" />
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isForecastTab }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-bottom:9px;flex-shrink:0;margin-left:12px;display:flex;align-items:center;gap:5px;">
+          <span style="font-size:12px;color:#9c9490;">{{ forecastEstimateLabel }}</span>
+          <span onMouseEnter="{{ onForecastInfoHover }}" onMouseLeave="{{ onForecastInfoLeave }}" style="width:15px;height:15px;border-radius:50%;background:#e8e6e2;color:#6b6360;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;cursor:help;flex-shrink:0;line-height:1;">i</span>
+        </div>
+      </sc-if>
+    </div>
+
+    <!-- Active schedules banner -->
+    <sc-if value="{{ hasActiveSchedules }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-bottom:14px;padding:10px 14px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:6px;display:flex;flex-direction:column;gap:5px;">
+        <sc-for list="{{ activeScheduleItems }}" as="sched" hint-placeholder-count="1">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div style="font-size:12.5px;color:#0369a1;"><span style="font-weight:600;">Scheduled:</span> {{ sched.reportLabel }}, sent {{ sched.freqLabel }} · {{ sched.emailList }} · {{ sched.format }}</div>
+            <button onClick="{{ sched.onDelete }}" style="font-size:14px;color:#7dd3fc;background:none;border:none;cursor:pointer;padding:0 2px;line-height:1;flex-shrink:0;">✕</button>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <!-- Controls bar -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
+      <div>
+        <span style="font-size:14.5px;font-weight:600;color:#1a1917;">{{ controlsBarTitle }}</span>
+        <span style="font-size:12.5px;color:#b5b0ab;margin-left:9px;">{{ dateLabel }}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+        <button onClick="{{ openColumnEditor }}" style="display:flex;align-items:center;gap:5px;padding:6px 11px;font-size:12.5px;font-weight:500;color:#374151;background:#fff;border:1px solid #e8e6e2;border-radius:6px;">
+          <svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor"><rect x="1" y="2" width="4" height="1.3" rx="0.65"/><rect x="7" y="2" width="6" height="1.3" rx="0.65"/><rect x="1" y="6.35" width="4" height="1.3" rx="0.65"/><rect x="7" y="6.35" width="6" height="1.3" rx="0.65"/><rect x="1" y="10.7" width="4" height="1.3" rx="0.65"/><rect x="7" y="10.7" width="6" height="1.3" rx="0.65"/></svg>
+          Columns
+        </button>
+        <div style="position:relative;display:flex;">
+          <div style="display:flex;border:1px solid #e8e6e2;border-radius:6px;overflow:hidden;background:#fff;">
+            <button onClick="{{ openSaveModal }}" style="padding:6px 11px;font-size:12.5px;font-weight:500;color:#374151;background:transparent;border:none;border-right:1px solid #e8e6e2;">Save view</button>
+            <button onClick="{{ toggleSavedViewsMenu }}" style="padding:6px 9px;font-size:10px;color:#9c9490;background:transparent;border:none;">▾</button>
+          </div>
+          <sc-if value="{{ showSavedViewsMenu }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;right:0;top:calc(100% + 5px);min-width:230px;background:#fff;border:1px solid #e8e6e2;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,0.09);z-index:100;overflow:hidden;">
+              <sc-if value="{{ hasSavedViews }}" hint-placeholder-val="{{ false }}">
+                <div style="padding:8px 13px 4px;font-size:10.5px;font-weight:600;color:#9c9490;text-transform:uppercase;letter-spacing:0.06em;">Saved views</div>
+                <sc-for list="{{ savedViewItems }}" as="view" hint-placeholder-count="2">
+                  <div onClick="{{ view.onLoad }}" style="{{ view.itemStyle }}">
+                    <div style="flex:1;min-width:0;">
+                      <div style="font-size:13px;color:#1a1917;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ view.name }}</div>
+                      <div style="font-size:11px;color:#9c9490;margin-top:1px;">{{ view.reportLabel }} · {{ view.dateLabel }}</div>
+                    </div>
+                    <button onClick="{{ view.onDelete }}" style="font-size:15px;color:#c5c1bc;background:none;border:none;cursor:pointer;padding:0 2px;line-height:1;flex-shrink:0;">×</button>
+                  </div>
+                </sc-for>
+              </sc-if>
+              <sc-if value="{{ noSavedViews }}" hint-placeholder-val="{{ true }}">
+                <div style="padding:16px 14px;font-size:13px;color:#9c9490;text-align:center;">No saved views yet</div>
+              </sc-if>
+            </div>
+          </sc-if>
+        </div>
+        <button onClick="{{ openScheduleModal }}" style="display:flex;align-items:center;gap:5px;padding:6px 11px;font-size:12.5px;font-weight:500;color:#374151;background:#fff;border:1px solid #e8e6e2;border-radius:6px;">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm0 1.5a5.5 5.5 0 110 11 5.5 5.5 0 010-11zm.75 2.75a.75.75 0 00-1.5 0V8c0 .199.079.39.22.53l2 2a.75.75 0 001.06-1.06L8.75 7.69V5.25z"/></svg>
+          Schedule
+        </button>
+        <div style="position:relative;">
+          <button onClick="{{ toggleDownloadMenu }}" style="{{ downloadBtnStyle }}">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M7.25 1.75a.75.75 0 011.5 0v6.69l2.22-2.22a.75.75 0 011.06 1.06l-3.5 3.5a.75.75 0 01-1.06 0l-3.5-3.5a.75.75 0 011.06-1.06l2.22 2.22V1.75zM3.5 12a.75.75 0 000 1.5h9a.75.75 0 000-1.5h-9z"/></svg>
+            {{ downloadBtnLabel }}
+            <span style="font-size:9px;color:#9c9490;">▼</span>
+          </button>
+          <sc-if value="{{ showDownloadMenu }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;right:0;top:calc(100% + 5px);width:160px;background:#fff;border:1px solid #e8e6e2;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,0.09);z-index:100;padding:5px 0;">
+              <sc-for list="{{ downloadOptions }}" as="opt" hint-placeholder-count="3">
+                <div onClick="{{ opt.onClick }}" style="padding:8px 14px;font-size:13px;color:#1a1917;cursor:pointer;">{{ opt.label }}</div>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cohort view toggle (issuance-cohort tab only) -->
+    <sc-if value="{{ showCohortViewToggle }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+        <div style="display:inline-flex;background:#f3f2f0;border-radius:6px;padding:2px;gap:1px;">
+          <button onClick="{{ setCohortSnapshot }}" style="{{ cohortSnapshotBtnStyle }}">Snapshot</button>
+          <button onClick="{{ setCohortDevelopment }}" style="{{ cohortDevBtnStyle }}">Development</button>
+        </div>
+        <sc-if value="{{ showCohortDevSubToggle }}" hint-placeholder-val="{{ false }}">
+          <div style="display:inline-flex;background:#f3f2f0;border-radius:6px;padding:2px;gap:1px;">
+            <button onClick="{{ setCohortRedemption }}" style="{{ cohortRedemptionBtnStyle }}">Redemption</button>
+            <button onClick="{{ setCohortOutstanding }}" style="{{ cohortOutstandingBtnStyle }}">Outstanding balance</button>
+          </div>
+          <span style="font-size:12px;color:#9c9490;">{{ cohortDevDesc }}</span>
+        </sc-if>
+        <sc-if value="{{ showCohortSnapshotClickHint }}" hint-placeholder-val="{{ false }}">
+          <span style="font-size:12px;color:#9c9490;font-style:italic;">Click a row to see it in the Expiration Forecast</span>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <!-- Filter chips -->
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;min-height:28px;">
+      <sc-for list="{{ filterChips }}" as="chip" hint-placeholder-count="0">
+        <div style="display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:20px;font-size:12px;font-weight:500;color:#1d4ed8;white-space:nowrap;">
+          <span>{{ chip.colLabel }}: {{ chip.value }}</span>
+          <button onClick="{{ chip.onRemove }}" style="display:flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:none;border:none;cursor:pointer;color:#93c5fd;font-size:15px;padding:0;line-height:1;font-weight:700;flex-shrink:0;">×</button>
+        </div>
+      </sc-for>
+      <sc-if value="{{ hasMultipleFilters }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ clearAllFilters }}" style="font-size:12px;color:#6b6360;background:none;border:none;cursor:pointer;padding:3px 4px;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;">Clear all</button>
+      </sc-if>
+      <button onClick="{{ toggleAddFilter }}" style="{{ addFilterBtnStyle }}">
+        <span style="font-size:15px;line-height:1;margin-right:2px;margin-top:-1px;">+</span> Add filter
+      </button>
+    </div>
+
+    <!-- Add filter form -->
+    <sc-if value="{{ showAddFilter }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;padding:10px 14px;background:#f9f8f6;border:1px solid #e8e6e2;border-radius:7px;flex-wrap:wrap;">
+        <select value="{{ filterDraftColKey }}" onChange="{{ onFilterColChange }}" style="font-size:13px;padding:5px 8px;border:1px solid #d0cdc8;border-radius:5px;color:#1a1917;background:#fff;cursor:pointer;outline:none;">
+          <sc-for list="{{ addFilterColOptions }}" as="opt" hint-placeholder-count="5">
+            <option value="{{ opt.value }}">{{ opt.label }}</option>
+          </sc-for>
+        </select>
+        <sc-if value="{{ showFilterTextInput }}" hint-placeholder-val="{{ true }}">
+          <span style="font-size:12px;color:#9c9490;flex-shrink:0;">contains</span>
+          <input type="text" value="{{ filterDraftValue }}" onChange="{{ onFilterValueChange }}" onKeyDown="{{ onFilterKeyDown }}" placeholder="Filter value…" style="font-size:13px;padding:5px 10px;border:1px solid #d0cdc8;border-radius:5px;color:#1a1917;outline:none;min-width:140px;flex:1;" />
+        </sc-if>
+        <sc-if value="{{ showEarnSourceChecklist }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;">
+            <sc-for list="{{ earnSourceChecklistItems }}" as="src" hint-placeholder-count="4">
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:#1a1917;cursor:pointer;white-space:nowrap;">
+                <input type="checkbox" checked="{{ src.checked }}" onChange="{{ src.onToggle }}" style="width:14px;height:14px;accent-color:#2563eb;cursor:pointer;flex-shrink:0;" />
+                {{ src.name }}
+              </label>
+            </sc-for>
+          </div>
+        </sc-if>
+        <button onClick="{{ applyFilter }}" style="padding:5px 14px;font-size:13px;font-weight:500;color:#fff;background:#1a1917;border:none;border-radius:5px;cursor:pointer;flex-shrink:0;">Apply</button>
+        <button onClick="{{ closeAddFilter }}" style="padding:5px 10px;font-size:13px;color:#6b6360;background:none;border:none;cursor:pointer;flex-shrink:0;">Cancel</button>
+      </div>
+    </sc-if>
+
+    <!-- Forecast: back link + bar chart -->
+    <sc-if value="{{ isForecastTab }}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{ showForecastBackLink }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-bottom:8px;">
+          <button onClick="{{ onForecastBack }}" style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:500;color:#6b6360;background:none;border:none;cursor:pointer;padding:0;font-family:inherit;">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7.5 2L3 6l4.5 4"/></svg>
+            {{ forecastBackLabel }}
+          </button>
+        </div>
+      </sc-if>
+      <div style="background:#fff;border:1px solid #e8e6e2;border-radius:8px;padding:24px 28px 20px;margin-bottom:16px;">
+        <div style="font-size:13px;font-weight:600;color:#1a1917;margin-bottom:4px;">Points by expiry window</div>
+        <div style="font-size:12px;color:#9c9490;margin-bottom:22px;">{{ forecastChartSubtitle }}</div>
+        <div style="display:flex;align-items:flex-end;gap:10px;height:200px;">
+          <sc-for list="{{ forecastBars }}" as="bar" hint-placeholder-count="5">
+            <div style="{{ bar.colStyle }}">
+              <div style="{{ bar.valLabelStyle }}">{{ bar.valueLabel }}</div>
+              <div style="{{ bar.barFillStyle }}"></div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:10px;border-top:1px solid #f3f2f0;padding-top:10px;">
+          <sc-for list="{{ forecastBars }}" as="bar" hint-placeholder-count="5">
+            <div style="{{ bar.xLabelStyle }}">{{ bar.label }}</div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- Table -->
+    <div style="background:#fff;border:1px solid #e8e6e2;border-radius:8px;overflow:hidden;">
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;min-width:540px;">
+          <thead>
+            <tr style="background:#f9f8f6;">
+              <sc-for list="{{ tableColumns }}" as="col" hint-placeholder-count="7">
+                <th
+                  draggable="{{ col.draggable }}"
+                  onClick="{{ col.onThClick }}"
+                  onMouseEnter="{{ col.onMouseEnter }}"
+                  onMouseLeave="{{ col.onMouseLeave }}"
+                  onDragStart="{{ col.onDragStart }}"
+                  onDragOver="{{ col.onDragOver }}"
+                  onDrop="{{ col.onDrop }}"
+                  onDragEnd="{{ col.onDragEnd }}"
+                  style="{{ col.thStyle }}"
+                  style-hover="{{ col.thHoverStyle }}"
+                >{{ col.label }}{{ col.sortIndicator }}</th>
+              </sc-for>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{ tableRows }}" as="row" hint-placeholder-count="7">
+              <tr onClick="{{ row.onClick }}" style="{{ row.rowStyle }}" style-hover="{{ row.rowHoverStyle }}">
+                <sc-for list="{{ row.cells }}" as="cell" hint-placeholder-count="7">
+                  <td style="{{ cell.cellStyle }}">
+                    {{ cell.value }}
+                    <sc-if value="{{ cell.isClosed }}" hint-placeholder-val="{{ false }}">
+                      <span style="display:inline-flex;align-items:center;gap:3px;margin-left:6px;font-size:10px;font-weight:500;padding:2px 6px;border-radius:4px;background:#dcfce7;color:#16a34a;white-space:nowrap;vertical-align:1px;">✓ Closed</span>
+                    </sc-if>
+                  </td>
+                </sc-for>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+      <sc-if value="{{ tableEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:48px 32px;text-align:center;border-top:1px solid #f3f2f0;">
+          <div style="font-size:13.5px;color:#6b6360;margin-bottom:10px;">No rows match the active filters.</div>
+          <button onClick="{{ clearAllFilters }}" style="font-size:12.5px;color:#2563eb;background:none;border:none;cursor:pointer;padding:0;font-family:inherit;font-weight:500;">Clear all filters</button>
+        </div>
+      </sc-if>
+    </div>
+
+  </main>
+</div>
+</sc-if>
+
+<!-- Column header menu -->
+<sc-if value="{{ showColMenu }}" hint-placeholder-val="{{ false }}">
+  <div style="{{ colMenuStyle }}">
+    <sc-for list="{{ colMenuItems }}" as="menuItem" hint-placeholder-count="4">
+      <sc-if value="{{ menuItem.isDivider }}" hint-placeholder-val="{{ false }}">
+        <div style="height:1px;background:#e8e6e2;margin:3px 0;"></div>
+      </sc-if>
+      <sc-if value="{{ menuItem.isAction }}" hint-placeholder-val="{{ true }}">
+        <div onClick="{{ menuItem.onClick }}" style="{{ menuItem.itemStyle }}" style-hover="{{ menuItem.itemHoverStyle }}">{{ menuItem.label }}</div>
+      </sc-if>
+    </sc-for>
+  </div>
+</sc-if>
+
+<!-- Tooltip -->
+<div style="{{ tooltipStyle }}">{{ tooltipText }}</div>
+
+<!-- Column editor panel -->
+<sc-if value="{{ showColumnEditor }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeColumnEditor }}" style="position:fixed;inset:0;z-index:199;background:rgba(0,0,0,0.18);"></div>
+  <div style="position:fixed;top:0;right:0;height:100vh;width:300px;background:#fff;z-index:200;display:flex;flex-direction:column;box-shadow:-4px 0 28px rgba(0,0,0,0.1);animation:panel-in 0.2s ease;">
+    <div style="padding:16px 16px 12px;border-bottom:1px solid #e8e6e2;flex-shrink:0;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;">
+        <div>
+          <div style="font-size:14px;font-weight:600;color:#1a1917;">Columns</div>
+          <div style="font-size:11.5px;color:#9c9490;margin-top:2px;">Toggle visibility · drag to reorder</div>
+        </div>
+        <button onClick="{{ closeColumnEditor }}" style="font-size:18px;color:#9c9490;background:none;border:none;cursor:pointer;line-height:1;padding:2px 4px;margin-top:-2px;">×</button>
+      </div>
+      <sc-if value="{{ showColSearch }}" hint-placeholder-val="{{ false }}">
+        <input type="text" value="{{ colSearchQuery }}" onChange="{{ onColSearchChange }}" placeholder="Search columns…" style="width:100%;padding:7px 10px;font-size:13px;border:1px solid #e8e6e2;border-radius:6px;color:#1a1917;outline:none;background:#f9f8f6;" />
+      </sc-if>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:4px 0;">
+      <sc-for list="{{ editColRows }}" as="col" hint-placeholder-count="7">
+        <div draggable="{{ col.draggableInPanel }}" onDragStart="{{ col.onPanelDragStart }}" onDragOver="{{ col.onPanelDragOver }}" onDrop="{{ col.onPanelDrop }}" onDragEnd="{{ col.onPanelDragEnd }}" style="{{ col.editRowStyle }}">
+          <div style="{{ col.dragHandleStyle }}">⠿</div>
+          <label style="display:flex;align-items:center;gap:9px;flex:1;cursor:pointer;min-width:0;">
+            <input type="checkbox" checked="{{ col.visible }}" onChange="{{ col.onToggle }}" disabled="{{ col.isRequired }}" style="width:15px;height:15px;accent-color:#2563eb;cursor:pointer;flex-shrink:0;" />
+            <span style="{{ col.colLabelStyle }}">{{ col.label }}</span>
+            <sc-if value="{{ col.isRequired }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size:10px;color:#c5c1bc;font-weight:500;white-space:nowrap;flex-shrink:0;">Required</span>
+            </sc-if>
+          </label>
+        </div>
+      </sc-for>
+    </div>
+    <div style="padding:14px 16px;border-top:1px solid #e8e6e2;display:flex;gap:8px;flex-shrink:0;">
+      <button onClick="{{ applyColumnEdit }}" style="flex:1;padding:9px;font-size:13px;font-weight:600;color:#fff;background:#2563eb;border:none;border-radius:6px;cursor:pointer;">Apply</button>
+      <button onClick="{{ closeColumnEditor }}" style="padding:9px 14px;font-size:13px;font-weight:500;color:#374151;background:#fff;border:1px solid #e8e6e2;border-radius:6px;cursor:pointer;">Cancel</button>
+    </div>
+  </div>
+</sc-if>
+
+<!-- Save view modal -->
+<sc-if value="{{ showSaveModal }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.32);display:flex;align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:12px;width:420px;padding:28px;box-shadow:0 12px 48px rgba(0,0,0,0.16);animation:modal-in 0.15s ease;">
+      <div style="font-size:15px;font-weight:600;color:#1a1917;margin-bottom:5px;">Save this view</div>
+      <div style="font-size:13px;color:#6b6360;margin-bottom:20px;">Save the current report, date range, and column configuration for quick access.</div>
+      <div style="margin-bottom:12px;">
+        <label style="display:block;font-size:11.5px;font-weight:600;color:#374151;margin-bottom:5px;">View name</label>
+        <input type="text" value="{{ saveViewName }}" onChange="{{ onSaveViewNameChange }}" placeholder="e.g. Monthly Rollforward – Q1 2025" style="width:100%;padding:9px 12px;font-size:13px;border:1px solid #d0cdc8;border-radius:6px;color:#1a1917;outline:none;" />
+      </div>
+      <div style="background:#f9f8f6;border-radius:6px;padding:12px 14px;margin-bottom:22px;display:flex;flex-direction:column;gap:7px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;">
+          <span style="color:#6b6360;">Report</span><span style="font-weight:500;color:#1a1917;">{{ reportTitle }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;">
+          <span style="color:#6b6360;">Date range</span><span style="font-weight:500;color:#1a1917;">{{ dateRangeLabel }}</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button onClick="{{ saveView }}" style="flex:1;padding:9px;font-size:13px;font-weight:600;color:#fff;background:#2563eb;border:none;border-radius:6px;cursor:pointer;">Save view</button>
+        <button onClick="{{ closeSaveModal }}" style="padding:9px 14px;font-size:13px;font-weight:500;color:#374151;background:#fff;border:1px solid #e8e6e2;border-radius:6px;cursor:pointer;">Cancel</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<!-- Schedule modal -->
+<sc-if value="{{ showScheduleModal }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.32);display:flex;align-items:center;justify-content:center;padding:20px;">
+    <div style="background:#fff;border-radius:12px;width:480px;max-height:90vh;overflow-y:auto;padding:28px;box-shadow:0 12px 48px rgba(0,0,0,0.16);animation:modal-in 0.15s ease;">
+      <div style="font-size:15px;font-weight:600;color:#1a1917;margin-bottom:5px;">Schedule report</div>
+      <div style="font-size:13px;color:#6b6360;margin-bottom:22px;">Send <strong style="color:#1a1917;">{{ reportTitle }}</strong> automatically on a recurring basis.</div>
+      <div style="margin-bottom:15px;">
+        <label style="display:block;font-size:11.5px;font-weight:600;color:#374151;margin-bottom:5px;">Frequency</label>
+        <select value="{{ schedFreq }}" onChange="{{ onSchedFreqChange }}" style="width:100%;padding:8px 10px;font-size:13px;border:1px solid #d0cdc8;border-radius:6px;color:#1a1917;background:#fff;cursor:pointer;outline:none;">
+          <option value="daily">Daily</option>
+          <option value="weekly">Weekly</option>
+          <option value="monthly">Monthly</option>
+        </select>
+      </div>
+      <sc-if value="{{ schedIsWeekly }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-bottom:15px;">
+          <label style="display:block;font-size:11.5px;font-weight:600;color:#374151;margin-bottom:5px;">Day of week</label>
+          <select value="{{ schedDay }}" onChange="{{ onSchedDayChange }}" style="width:100%;padding:8px 10px;font-size:13px;border:1px solid #d0cdc8;border-radius:6px;color:#1a1917;background:#fff;cursor:pointer;outline:none;">
+            <sc-for list="{{ weekdayOptions }}" as="opt" hint-placeholder-count="7"><option value="{{ opt.value }}">{{ opt.label }}</option></sc-for>
+          </select>
+        </div>
+      </sc-if>
+      <sc-if value="{{ schedIsMonthly }}" hint-placeholder-val="{{ true }}">
+        <div style="margin-bottom:15px;">
+          <label style="display:block;font-size:11.5px;font-weight:600;color:#374151;margin-bottom:5px;">Day of month</label>
+          <select value="{{ schedDay }}" onChange="{{ onSchedDayChange }}" style="width:100%;padding:8px 10px;font-size:13px;border:1px solid #d0cdc8;border-radius:6px;color:#1a1917;background:#fff;cursor:pointer;outline:none;">
+            <sc-for list="{{ monthDayOptions }}" as="opt" hint-placeholder-count="7"><option value="{{ opt.value }}">{{ opt.label }}</option></sc-for>
+          </select>
+        </div>
+      </sc-if>
+      <div style="margin-bottom:15px;">
+        <label style="display:block;font-size:11.5px;font-weight:600;color:#374151;margin-bottom:5px;">Send time</label>
+        <input type="time" value="{{ schedTime }}" onChange="{{ onSchedTimeChange }}" style="width:100%;padding:8px 10px;font-size:13px;border:1px solid #d0cdc8;border-radius:6px;color:#1a1917;outline:none;" />
+      </div>
+      <div style="margin-bottom:15px;">
+        <label style="display:block;font-size:11.5px;font-weight:600;color:#374151;margin-bottom:5px;">Recipients</label>
+        <div style="{{ schedEmailBoxStyle }}" onClick="{{ focusEmailInput }}">
+          <sc-for list="{{ schedEmailChips }}" as="chip" hint-placeholder-count="1">
+            <span style="{{ chip.chipStyle }}">
+              {{ chip.email }}
+              <button onClick="{{ chip.onRemove }}" style="font-size:13px;color:inherit;opacity:0.6;background:none;border:none;cursor:pointer;padding:0 0 0 2px;line-height:1;font-weight:700;">×</button>
+            </span>
+          </sc-for>
+          <input id="sched-email-input" value="{{ schedEmailInput }}" onChange="{{ onSchedEmailInput }}" onKeyDown="{{ onSchedEmailKeyDown }}" onBlur="{{ onSchedEmailBlur }}" placeholder="{{ schedEmailPlaceholder }}" style="flex:1;min-width:140px;border:none;outline:none;font-size:13px;color:#1a1917;background:transparent;padding:2px 4px;" />
+        </div>
+        <sc-if value="{{ showSchedEmailError }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:11px;color:#ef4444;margin-top:4px;">Enter a valid email address.</div>
+        </sc-if>
+        <sc-if value="{{ showSchedEmailHint }}" hint-placeholder-val="{{ true }}">
+          <div style="font-size:11px;color:#b5b0ab;margin-top:4px;">Press Enter, comma, or space to add each address.</div>
+        </sc-if>
+      </div>
+      <div style="margin-bottom:24px;">
+        <label style="display:block;font-size:11.5px;font-weight:600;color:#374151;margin-bottom:7px;">Format</label>
+        <div style="display:flex;gap:7px;">
+          <sc-for list="{{ formatOptions }}" as="fmt" hint-placeholder-count="3">
+            <button onClick="{{ fmt.onSelect }}" style="{{ fmt.btnStyle }}">{{ fmt.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button onClick="{{ confirmSchedule }}" style="flex:1;padding:10px;font-size:13px;font-weight:600;color:#fff;background:#2563eb;border:none;border-radius:6px;cursor:pointer;">Schedule this report</button>
+        <button onClick="{{ closeScheduleModal }}" style="padding:10px 14px;font-size:13px;font-weight:500;color:#374151;background:#fff;border:1px solid #e8e6e2;border-radius:6px;cursor:pointer;">Cancel</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<!-- Toast -->
+<div style="{{ toastStyle }}">
+  <span style="{{ toastDotStyle }}"></span>
+  {{ toastMessage }}
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    currentPage: 'home',
+    comingSoonSection: '',
+    activeReport: 'liability-by-source',
+    cohortView: 'snapshot',
+    cohortDevSub: 'redemption',
+    forecastHighlightBuckets: null,
+    forecastFromCohort: null,
+    dateRange: 'last-quarter',
+    customStart: '2025-01-01',
+    customEnd: '2025-03-31',
+    showDatePicker: false,
+    showColumnEditor: false,
+    showSaveModal: false,
+    showScheduleModal: false,
+    showDownloadMenu: false,
+    showSavedViewsMenu: false,
+    saveViewName: '',
+    savedViews: [],
+    schedFreq: 'monthly',
+    schedDay: '1',
+    schedTime: '09:00',
+    schedEmails: [],
+    schedEmailInput: '',
+    schedEmailInvalid: false,
+    schedFormat: 'pdf',
+    activeSchedules: [],
+    visibleColumns: {
+      'liability-by-source':     ['source','earned','redeemed','expired','posAdj','negAdj','netChange'],
+      'daily-liability':         ['date','opening','earned','redeemed','expired','adj','closing'],
+      'monthly-rollforward':     ['period','opening','added','redeemed','expired','adj','closing'],
+      'issuance-cohort':         ['cohort','issued','redeemedToDate','expiredToDate','outstanding','pctRedeemed','pctExpired','pctOutstanding','expiresBy'],
+      'expiration-forecast':     ['bucket','estimatedPoints','pctOfTotal'],
+      'cohort-redeem-dev':       ['cohort','age0','age1','age2','age3','age4','age5','age6','age7','age8','age9','age10','age11','age12'],
+      'cohort-outstanding-dev':  ['cohort','age0','age1','age2','age3','age4','age5','age6','age7','age8','age9','age10','age11','age12'],
+    },
+    colEditDraft: null,
+    colSearchQuery: '',
+    colPanelDragKey: null,
+    colPanelDragOverKey: null,
+    toast: null,
+    toastTimer: null,
+    tooltip: null,
+    downloading: false,
+    colHeaderMenu: null,
+    dragColKey: null,
+    dragOverColKey: null,
+    activeFilters: [],
+    showAddFilter: false,
+    filterDraft: { colKey: '', value: '' },
+    filterDraftEarnSources: {},
+    sortConfig: {},
+  };
+
+  // ── Column definitions ───────────────────────────────────────────────────
+
+  allColumnDefs = {
+    'liability-by-source': [
+      { key:'source',    label:'Event Source',       align:'left',  required:true, fmt:'text',   tooltip:'The type of activity that generated this points movement' },
+      { key:'earned',    label:'Points Earned',       align:'right', fmt:'num',    tooltip:'Points issued to customers through this event type during the selected period' },
+      { key:'redeemed',  label:'Points Redeemed',     align:'right', fmt:'num',    tooltip:'Points customers exchanged for rewards or discounts during the selected period' },
+      { key:'expired',   label:'Points Expired',      align:'right', fmt:'num',    tooltip:'Points that reached their expiration date and were automatically removed' },
+      { key:'posAdj',    label:'Positive Adj.',        align:'right', fmt:'num',    tooltip:'Manual credits added to customer accounts (goodwill gestures, corrections)' },
+      { key:'negAdj',    label:'Negative Adj.',        align:'right', fmt:'num',    tooltip:'Manual debits removed from customer accounts (fraud reversals, corrections)' },
+      { key:'netChange', label:'Net Points Change',    align:'right', fmt:'signed', tooltip:'Earned − Redeemed − Expired + Positive Adj − Negative Adj' },
+    ],
+    'daily-liability': [
+      { key:'date',     label:'Date',            align:'left',  required:true, fmt:'text',   tooltip:'Calendar date' },
+      { key:'opening',  label:'Opening Balance', align:'right', fmt:'num',    tooltip:'Total points outstanding at start of day' },
+      { key:'earned',   label:'Points Earned',   align:'right', fmt:'num',    tooltip:'All points issued to customers on this day' },
+      { key:'redeemed', label:'Points Redeemed', align:'right', fmt:'num',    tooltip:'Points exchanged for rewards or discounts on this day' },
+      { key:'expired',  label:'Points Expired',  align:'right', fmt:'num',    tooltip:'Points that reached their expiration date on this day' },
+      { key:'adj',      label:'Adjustments',     align:'right', fmt:'signed', tooltip:'Net manual adjustments on this day' },
+      { key:'closing',  label:'Closing Balance', align:'right', fmt:'num',    tooltip:'Opening + Earned − Redeemed − Expired + Adjustments' },
+    ],
+    'monthly-rollforward': [
+      { key:'period',   label:'Period',                      align:'left',  required:true, fmt:'text',   tooltip:'Calendar month for this row' },
+      { key:'opening',  label:'Opening Points Outstanding',  align:'right', fmt:'num',    tooltip:'Total points liability at start of this period' },
+      { key:'added',    label:'Points Added',                align:'right', fmt:'num',    tooltip:'All points issued to customers during this period' },
+      { key:'redeemed', label:'Points Redeemed',             align:'right', fmt:'num',    tooltip:'Points exchanged for rewards or discounts during this period' },
+      { key:'expired',  label:'Points Expired',              align:'right', fmt:'num',    tooltip:'Points that reached their expiration date during this period' },
+      { key:'adj',      label:'Adjustments',                 align:'right', fmt:'signed', tooltip:'Net manual adjustments during this period' },
+      { key:'closing',  label:'Closing Points Outstanding',  align:'right', fmt:'num',    tooltip:'Total points liability at end of period' },
+    ],
+    'issuance-cohort': [
+      { key:'cohort',         label:'Issuance Cohort',      align:'left',  required:true, fmt:'text', tooltip:'The month in which these points were originally issued' },
+      { key:'issued',         label:'Points Issued',        align:'right', fmt:'num',  tooltip:'Total points issued to customers in this cohort month' },
+      { key:'redeemedToDate', label:'Redeemed to Date',     align:'right', fmt:'num',  tooltip:'Points from this cohort that have been redeemed so far' },
+      { key:'expiredToDate',  label:'Expired to Date',      align:'right', fmt:'num',  tooltip:'Points from this cohort that have expired so far' },
+      { key:'outstanding',    label:'Outstanding',          align:'right', fmt:'num',  tooltip:'Points from this cohort still awaiting redemption or expiration' },
+      { key:'pctRedeemed',    label:'% Redeemed',           align:'right', fmt:'pct',  tooltip:'Share of this cohort\'s issued points that have been redeemed' },
+      { key:'pctExpired',     label:'% Expired',            align:'right', fmt:'pct',  tooltip:'Share of this cohort\'s issued points that have expired' },
+      { key:'pctOutstanding', label:'% Outstanding',        align:'right', fmt:'pct',  tooltip:'Share of this cohort\'s points still outstanding' },
+      { key:'expiresBy',      label:'Est. fully expires by', align:'right', fmt:'text', tooltip:'Month when this cohort\'s outstanding balance expires in full (365-day policy from issuance). Click any row to jump to that month in the Expiration Forecast.' },
+    ],
+    'expiration-forecast': [
+      { key:'bucket',          label:'Expiry Month',           align:'left',  required:true, fmt:'text', tooltip:'Calendar month when the matching cohort\'s outstanding balance expires (365-day policy from issuance)' },
+      { key:'estimatedPoints', label:'Points Expiring',         align:'right', fmt:'num',  tooltip:'Outstanding balance from the matching cohort, which expires entirely in this calendar month' },
+      { key:'pctOfTotal',      label:'% of Tracked Outstanding', align:'right', fmt:'pct',  tooltip:'Share of tracked-cohort outstanding points expiring in this calendar month' },
+    ],
+    'cohort-redeem-dev': [
+      { key:'cohort', label:'Issuance Cohort', align:'left',  required:true, fmt:'text',       tooltip:'Month when these points were issued' },
+      { key:'age0',   label:'Age 0',           align:'right', fmt:'numOrBlank', tooltip:'Cumulative redeemed in the issuance month' },
+      { key:'age1',   label:'Age 1',           align:'right', fmt:'numOrBlank', tooltip:'Cumulative redeemed 1 month after issuance' },
+      { key:'age2',   label:'Age 2',           align:'right', fmt:'numOrBlank', tooltip:'Cumulative redeemed 2 months after issuance' },
+      { key:'age3',   label:'Age 3',           align:'right', fmt:'numOrBlank', tooltip:'Cumulative redeemed 3 months after issuance' },
+      { key:'age4',   label:'Age 4',           align:'right', fmt:'numOrBlank', tooltip:'Cumulative redeemed 4 months after issuance' },
+      { key:'age5',   label:'Age 5',           align:'right', fmt:'numOrBlank', tooltip:'Cumulative redeemed 5 months after issuance' },
+      { key:'age6',   label:'Age 6',           align:'right', fmt:'numOrBlank', tooltip:'Cumulative redeemed 6 months after issuance' },
+      { key:'age7',   label:'Age 7',           align:'right', fmt:'numOrBlank', tooltip:'Cumulative redeemed 7 months after issuance' },
+      { key:'age8',   label:'Age 8',           align:'right', fmt:'numOrBlank', tooltip:'Cumulative redeemed 8 months after issuance' },
+      { key:'age9',   label:'Age 9',           align:'right', fmt:'numOrBlank', tooltip:'Cumulative redeemed 9 months after issuance' },
+      { key:'age10',  label:'Age 10',          align:'right', fmt:'numOrBlank', tooltip:'Cumulative redeemed 10 months after issuance' },
+      { key:'age11',  label:'Age 11',          align:'right', fmt:'numOrBlank', tooltip:'Cumulative redeemed 11 months after issuance' },
+      { key:'age12',  label:'Age 12 (Final)',  align:'right', fmt:'numOrBlank', tooltip:'Cumulative redeemed at 365-day maturity — final figure for completed cohorts' },
+    ],
+    'cohort-outstanding-dev': [
+      { key:'cohort', label:'Issuance Cohort', align:'left',  required:true, fmt:'text',       tooltip:'Month when these points were issued' },
+      { key:'age0',   label:'Age 0',           align:'right', fmt:'numOrBlank', tooltip:'Points outstanding at end of issuance month (no expiry before 365 days)' },
+      { key:'age1',   label:'Age 1',           align:'right', fmt:'numOrBlank', tooltip:'Points outstanding 1 month after issuance' },
+      { key:'age2',   label:'Age 2',           align:'right', fmt:'numOrBlank', tooltip:'Points outstanding 2 months after issuance' },
+      { key:'age3',   label:'Age 3',           align:'right', fmt:'numOrBlank', tooltip:'Points outstanding 3 months after issuance' },
+      { key:'age4',   label:'Age 4',           align:'right', fmt:'numOrBlank', tooltip:'Points outstanding 4 months after issuance' },
+      { key:'age5',   label:'Age 5',           align:'right', fmt:'numOrBlank', tooltip:'Points outstanding 5 months after issuance' },
+      { key:'age6',   label:'Age 6',           align:'right', fmt:'numOrBlank', tooltip:'Points outstanding 6 months after issuance' },
+      { key:'age7',   label:'Age 7',           align:'right', fmt:'numOrBlank', tooltip:'Points outstanding 7 months after issuance' },
+      { key:'age8',   label:'Age 8',           align:'right', fmt:'numOrBlank', tooltip:'Points outstanding 8 months after issuance' },
+      { key:'age9',   label:'Age 9',           align:'right', fmt:'numOrBlank', tooltip:'Points outstanding 9 months after issuance' },
+      { key:'age10',  label:'Age 10',          align:'right', fmt:'numOrBlank', tooltip:'Points outstanding 10 months after issuance' },
+      { key:'age11',  label:'Age 11',          align:'right', fmt:'numOrBlank', tooltip:'Points outstanding 11 months after issuance' },
+      { key:'age12',  label:'Age 12 (Expiry)', align:'right', fmt:'numOrBlank', tooltip:'365-day maturity. 0 = cohort fully closed; blank = not yet reached.' },
+    ],
+  };
+
+  EARNING_SOURCES = ['Points for Purchase', 'Sign-Up Bonus', 'Referral Bonus', 'Promotion Bonus'];
+
+  // ── Static data ──────────────────────────────────────────────────────────
+
+  sourceDataMap = {
+    'mar-2025': [
+      { source:'Points for Purchase',        earned:187524, redeemed:0,      expired:0,     posAdj:0,    negAdj:0    },
+      { source:'Sign-Up Bonus',              earned:40184,  redeemed:0,      expired:0,     posAdj:0,    negAdj:0    },
+      { source:'Referral Bonus',             earned:26789,  redeemed:0,      expired:0,     posAdj:0,    negAdj:0    },
+      { source:'Promotion Bonus',            earned:13394,  redeemed:0,      expired:0,     posAdj:0,    negAdj:0    },
+      { source:'Redeem Points for Discount', earned:0,      redeemed:223456, expired:0,     posAdj:0,    negAdj:0    },
+      { source:'Points Expired',             earned:0,      redeemed:0,      expired:38712, posAdj:0,    negAdj:0    },
+      { source:'Manual Adjustments',         earned:0,      redeemed:0,      expired:0,     posAdj:4123, negAdj:1782 },
+    ],
+    'feb-2025': [
+      { source:'Points for Purchase',        earned:164158, redeemed:0,      expired:0,     posAdj:0,    negAdj:0    },
+      { source:'Sign-Up Bonus',              earned:35177,  redeemed:0,      expired:0,     posAdj:0,    negAdj:0    },
+      { source:'Referral Bonus',             earned:23451,  redeemed:0,      expired:0,     posAdj:0,    negAdj:0    },
+      { source:'Promotion Bonus',            earned:11726,  redeemed:0,      expired:0,     posAdj:0,    negAdj:0    },
+      { source:'Redeem Points for Discount', earned:0,      redeemed:201823, expired:0,     posAdj:0,    negAdj:0    },
+      { source:'Points Expired',             earned:0,      redeemed:0,      expired:41234, posAdj:0,    negAdj:0    },
+      { source:'Manual Adjustments',         earned:0,      redeemed:0,      expired:0,     posAdj:3892, negAdj:2345 },
+    ],
+    'q1-2025': [
+      { source:'Points for Purchase',        earned:491802,  redeemed:0,       expired:0,      posAdj:0,     negAdj:0    },
+      { source:'Sign-Up Bonus',              earned:105172,  redeemed:0,       expired:0,      posAdj:0,     negAdj:0    },
+      { source:'Referral Bonus',             earned:70115,   redeemed:0,       expired:0,      posAdj:0,     negAdj:0    },
+      { source:'Promotion Bonus',            earned:34057,   redeemed:0,       expired:0,      posAdj:0,     negAdj:0    },
+      { source:'Redeem Points for Discount', earned:0,       redeemed:612513,  expired:0,      posAdj:0,     negAdj:0    },
+      { source:'Points Expired',             earned:0,       redeemed:0,       expired:132287, posAdj:0,     negAdj:0    },
+      { source:'Manual Adjustments',         earned:0,       redeemed:0,       expired:0,      posAdj:15842, negAdj:12846},
+    ],
+    'oct-mar': [
+      { source:'Points for Purchase',        earned:1252107, redeemed:0,        expired:0,      posAdj:0,     negAdj:0    },
+      { source:'Sign-Up Bonus',              earned:268309,  redeemed:0,        expired:0,      posAdj:0,     negAdj:0    },
+      { source:'Referral Bonus',             earned:178872,  redeemed:0,        expired:0,      posAdj:0,     negAdj:0    },
+      { source:'Promotion Bonus',            earned:89436,   redeemed:0,        expired:0,      posAdj:0,     negAdj:0    },
+      { source:'Redeem Points for Discount', earned:0,       redeemed:1345083,  expired:0,      posAdj:0,     negAdj:0    },
+      { source:'Points Expired',             earned:0,       redeemed:0,        expired:244147, posAdj:0,     negAdj:0    },
+      { source:'Manual Adjustments',         earned:0,       redeemed:0,        expired:0,      posAdj:21547, negAdj:12815},
+    ],
+  };
+
+  rollforwardData = [
+    { period:'Oct 2024', opening:1842317, added:287453, redeemed:198234, expired:43821, adj:2847,  closing:1890562 },
+    { period:'Nov 2024', opening:1890562, added:312891, redeemed:221445, expired:38192, adj:-1234, closing:1942582 },
+    { period:'Dec 2024', opening:1942582, added:487234, redeemed:312891, expired:29847, adj:4123,  closing:2091201 },
+    { period:'Jan 2025', opening:2091201, added:198743, redeemed:187234, expired:52341, adj:-892,  closing:2049477 },
+    { period:'Feb 2025', opening:2049477, added:234512, redeemed:201823, expired:41234, adj:1547,  closing:2042479 },
+    { period:'Mar 2025', opening:2042479, added:267891, redeemed:223456, expired:38712, adj:2341,  closing:2050543 },
+  ];
+
+  // Source: cohort_snapshot.csv — 13 cohorts Mar 2024–Mar 2025.
+  // Mar 2024 fully matured (expiredToDate=76800, outstanding=0). All others: expiredToDate=0.
+  cohortData = [
+    { cohort:'Mar 2024', issued:256000,  redeemedToDate:179200, expiredToDate:76800, outstanding:0,      pctRedeemed:70.0, pctExpired:30.0, pctOutstanding:0.0,  expiresBy:'Mar 2025' },
+    { cohort:'Apr 2024', issued:271500,  redeemedToDate:188692, expiredToDate:0,     outstanding:82808,  pctRedeemed:69.5, pctExpired:0,    pctOutstanding:30.5, expiresBy:'Apr 2025' },
+    { cohort:'May 2024', issued:298200,  redeemedToDate:204267, expiredToDate:0,     outstanding:93933,  pctRedeemed:68.5, pctExpired:0,    pctOutstanding:31.5, expiresBy:'May 2025' },
+    { cohort:'Jun 2024', issued:309800,  redeemedToDate:207566, expiredToDate:0,     outstanding:102234, pctRedeemed:67.0, pctExpired:0,    pctOutstanding:33.0, expiresBy:'Jun 2025' },
+    { cohort:'Jul 2024', issued:288400,  redeemedToDate:187460, expiredToDate:0,     outstanding:100940, pctRedeemed:65.0, pctExpired:0,    pctOutstanding:35.0, expiresBy:'Jul 2025' },
+    { cohort:'Aug 2024', issued:304900,  redeemedToDate:189038, expiredToDate:0,     outstanding:115862, pctRedeemed:62.0, pctExpired:0,    pctOutstanding:38.0, expiresBy:'Aug 2025' },
+    { cohort:'Sep 2024', issued:276300,  redeemedToDate:160254, expiredToDate:0,     outstanding:116046, pctRedeemed:58.0, pctExpired:0,    pctOutstanding:42.0, expiresBy:'Sep 2025' },
+    { cohort:'Oct 2024', issued:287453,  redeemedToDate:152350, expiredToDate:0,     outstanding:135103, pctRedeemed:53.0, pctExpired:0,    pctOutstanding:47.0, expiresBy:'Oct 2025' },
+    { cohort:'Nov 2024', issued:312891,  redeemedToDate:147059, expiredToDate:0,     outstanding:165832, pctRedeemed:47.0, pctExpired:0,    pctOutstanding:53.0, expiresBy:'Nov 2025' },
+    { cohort:'Dec 2024', issued:487234,  redeemedToDate:194894, expiredToDate:0,     outstanding:292340, pctRedeemed:40.0, pctExpired:0,    pctOutstanding:60.0, expiresBy:'Dec 2025' },
+    { cohort:'Jan 2025', issued:198743,  redeemedToDate:63598,  expiredToDate:0,     outstanding:135145, pctRedeemed:32.0, pctExpired:0,    pctOutstanding:68.0, expiresBy:'Jan 2026' },
+    { cohort:'Feb 2025', issued:234512,  redeemedToDate:51593,  expiredToDate:0,     outstanding:182919, pctRedeemed:22.0, pctExpired:0,    pctOutstanding:78.0, expiresBy:'Feb 2026' },
+    { cohort:'Mar 2025', issued:267891,  redeemedToDate:26789,  expiredToDate:0,     outstanding:241102, pctRedeemed:10.0, pctExpired:0,    pctOutstanding:90.0, expiresBy:'Mar 2026' },
+  ];
+
+  // Source: cohort_redemption_triangle.csv — cumulative redeemed at each age in months.
+  cohortRedeemDevData = [
+    { cohort:'Mar 2024', age0:25600,  age1:56320,  age2:81920,  age3:102400, age4:120320, age5:135680, age6:148480, age7:158720, age8:166400, age9:171520, age10:175360, age11:177920, age12:179200 },
+    { cohort:'Apr 2024', age0:27150,  age1:59730,  age2:86880,  age3:108600, age4:127605, age5:143895, age6:157470, age7:168330, age8:176475, age9:181905, age10:185978, age11:188692, age12:null   },
+    { cohort:'May 2024', age0:29820,  age1:65604,  age2:95424,  age3:119280, age4:140154, age5:158046, age6:172956, age7:184884, age8:193830, age9:199794, age10:204267, age11:null,   age12:null   },
+    { cohort:'Jun 2024', age0:30980,  age1:68156,  age2:99136,  age3:123920, age4:145606, age5:164194, age6:179684, age7:192076, age8:201370, age9:207566, age10:null,   age11:null,   age12:null   },
+    { cohort:'Jul 2024', age0:28840,  age1:63448,  age2:92288,  age3:115360, age4:135548, age5:152852, age6:167272, age7:178808, age8:187460, age9:null,   age10:null,   age11:null,   age12:null   },
+    { cohort:'Aug 2024', age0:30490,  age1:67078,  age2:97568,  age3:121960, age4:143303, age5:161597, age6:176842, age7:189038, age8:null,   age9:null,   age10:null,   age11:null,   age12:null   },
+    { cohort:'Sep 2024', age0:27630,  age1:60786,  age2:88416,  age3:110520, age4:129861, age5:146439, age6:160254, age7:null,   age8:null,   age9:null,   age10:null,   age11:null,   age12:null   },
+    { cohort:'Oct 2024', age0:28745,  age1:63240,  age2:91985,  age3:114981, age4:135103, age5:152350, age6:null,   age7:null,   age8:null,   age9:null,   age10:null,   age11:null,   age12:null   },
+    { cohort:'Nov 2024', age0:31289,  age1:68836,  age2:100125, age3:125156, age4:147059, age5:null,   age6:null,   age7:null,   age8:null,   age9:null,   age10:null,   age11:null,   age12:null   },
+    { cohort:'Dec 2024', age0:48723,  age1:107191, age2:155915, age3:194894, age4:null,   age5:null,   age6:null,   age7:null,   age8:null,   age9:null,   age10:null,   age11:null,   age12:null   },
+    { cohort:'Jan 2025', age0:19874,  age1:43723,  age2:63598,  age3:null,   age4:null,   age5:null,   age6:null,   age7:null,   age8:null,   age9:null,   age10:null,   age11:null,   age12:null   },
+    { cohort:'Feb 2025', age0:23451,  age1:51593,  age2:null,   age3:null,   age4:null,   age5:null,   age6:null,   age7:null,   age8:null,   age9:null,   age10:null,   age11:null,   age12:null   },
+    { cohort:'Mar 2025', age0:26789,  age1:null,   age2:null,   age3:null,   age4:null,   age5:null,   age6:null,   age7:null,   age8:null,   age9:null,   age10:null,   age11:null,   age12:null   },
+  ];
+
+  // Source: cohort_outstanding_triangle.csv — outstanding at each age.
+  // Mar 2024 age12=0 (Closed). All others: age12=null (not yet reached).
+  cohortOutstandingDevData = [
+    { cohort:'Mar 2024', age0:230400, age1:199680, age2:174080, age3:153600, age4:135680, age5:120320, age6:107520, age7:97280,  age8:89600,  age9:84480,  age10:80640, age11:78080, age12:0    },
+    { cohort:'Apr 2024', age0:244350, age1:211770, age2:184620, age3:162900, age4:143895, age5:127605, age6:114030, age7:103170, age8:95025,  age9:89595,  age10:85522, age11:82808, age12:null },
+    { cohort:'May 2024', age0:268380, age1:232596, age2:202776, age3:178920, age4:158046, age5:140154, age6:125244, age7:113316, age8:104370, age9:98406,  age10:93933, age11:null,  age12:null },
+    { cohort:'Jun 2024', age0:278820, age1:241644, age2:210664, age3:185880, age4:164194, age5:145606, age6:130116, age7:117724, age8:108430, age9:102234, age10:null,  age11:null,  age12:null },
+    { cohort:'Jul 2024', age0:259560, age1:224952, age2:196112, age3:173040, age4:152852, age5:135548, age6:121128, age7:109592, age8:100940, age9:null,   age10:null,  age11:null,  age12:null },
+    { cohort:'Aug 2024', age0:274410, age1:237822, age2:207332, age3:182940, age4:161597, age5:143303, age6:128058, age7:115862, age8:null,   age9:null,   age10:null,  age11:null,  age12:null },
+    { cohort:'Sep 2024', age0:248670, age1:215514, age2:187884, age3:165780, age4:146439, age5:129861, age6:116046, age7:null,   age8:null,   age9:null,   age10:null,  age11:null,  age12:null },
+    { cohort:'Oct 2024', age0:258708, age1:224213, age2:195468, age3:172472, age4:152350, age5:135103, age6:null,   age7:null,   age8:null,   age9:null,   age10:null,  age11:null,  age12:null },
+    { cohort:'Nov 2024', age0:281602, age1:244055, age2:212766, age3:187735, age4:165832, age5:null,   age6:null,   age7:null,   age8:null,   age9:null,   age10:null,  age11:null,  age12:null },
+    { cohort:'Dec 2024', age0:438511, age1:380043, age2:331319, age3:292340, age4:null,   age5:null,   age6:null,   age7:null,   age8:null,   age9:null,   age10:null,  age11:null,  age12:null },
+    { cohort:'Jan 2025', age0:178869, age1:155020, age2:135145, age3:null,   age4:null,   age5:null,   age6:null,   age7:null,   age8:null,   age9:null,   age10:null,  age11:null,  age12:null },
+    { cohort:'Feb 2025', age0:211061, age1:182919, age2:null,   age3:null,   age4:null,   age5:null,   age6:null,   age7:null,   age8:null,   age9:null,   age10:null,  age11:null,  age12:null },
+    { cohort:'Mar 2025', age0:241102, age1:null,   age2:null,   age3:null,   age4:null,   age5:null,   age6:null,   age7:null,   age8:null,   age9:null,   age10:null,  age11:null,  age12:null },
+  ];
+
+  // Source: cohort_forecast.csv — 12 open cohorts, Apr 2025–Mar 2026 maturity.
+  // projected_points_expiring_at_maturity accounts for expected redemptions before expiry.
+  // Mar 2024 omitted (already resolved). Total projected = 1,061,347 pts.
+  cohortForecastBucketsMap = {
+    'Mar 2024': [],
+    'Apr 2024': ['Apr 2025'],
+    'May 2024': ['May 2025'],
+    'Jun 2024': ['Jun 2025'],
+    'Jul 2024': ['Jul 2025'],
+    'Aug 2024': ['Aug 2025'],
+    'Sep 2024': ['Sep 2025'],
+    'Oct 2024': ['Oct 2025'],
+    'Nov 2024': ['Nov 2025'],
+    'Dec 2024': ['Dec 2025'],
+    'Jan 2025': ['Jan 2026'],
+    'Feb 2025': ['Feb 2026'],
+    'Mar 2025': ['Mar 2026'],
+  };
+
+  forecastBuckets = [
+    { bucket:'Apr 2025', estimatedPoints:81450,  pctOfTotal:7.7  },
+    { bucket:'May 2025', estimatedPoints:89460,  pctOfTotal:8.4  },
+    { bucket:'Jun 2025', estimatedPoints:92940,  pctOfTotal:8.8  },
+    { bucket:'Jul 2025', estimatedPoints:86520,  pctOfTotal:8.2  },
+    { bucket:'Aug 2025', estimatedPoints:91470,  pctOfTotal:8.6  },
+    { bucket:'Sep 2025', estimatedPoints:82890,  pctOfTotal:7.8  },
+    { bucket:'Oct 2025', estimatedPoints:86236,  pctOfTotal:8.1  },
+    { bucket:'Nov 2025', estimatedPoints:93867,  pctOfTotal:8.8  },
+    { bucket:'Dec 2025', estimatedPoints:146170, pctOfTotal:13.8 },
+    { bucket:'Jan 2026', estimatedPoints:59623,  pctOfTotal:5.6  },
+    { bucket:'Feb 2026', estimatedPoints:70354,  pctOfTotal:6.6  },
+    { bucket:'Mar 2026', estimatedPoints:80367,  pctOfTotal:7.6  },
+  ];
+
+  dateRangeConfig = {
+    'last-30-days':  { label:'Last 30 days',   dateLabel:'Mar 3 – Apr 1, 2025',        sourceKey:'mar-2025', rollforwardMonths:['Mar 2025'] },
+    'this-month':    { label:'This month',      dateLabel:'Mar 1 – Mar 31, 2025',       sourceKey:'mar-2025', rollforwardMonths:['Mar 2025'] },
+    'last-month':    { label:'Last month',      dateLabel:'Feb 1 – Feb 28, 2025',       sourceKey:'feb-2025', rollforwardMonths:['Feb 2025'] },
+    'last-quarter':  { label:'Last quarter',    dateLabel:'Jan 1 – Mar 31, 2025',       sourceKey:'q1-2025',  rollforwardMonths:['Jan 2025','Feb 2025','Mar 2025'] },
+    'last-6-months': { label:'Last 6 months',  dateLabel:'Oct 1, 2024 – Mar 31, 2025', sourceKey:'oct-mar',  rollforwardMonths:['Oct 2024','Nov 2024','Dec 2024','Jan 2025','Feb 2025','Mar 2025'] },
+    'year-to-date':  { label:'Year to date',    dateLabel:'Jan 1 – Mar 31, 2025',       sourceKey:'q1-2025',  rollforwardMonths:['Jan 2025','Feb 2025','Mar 2025'] },
+    'custom':        { label:'Custom range',    dateLabel:'Custom',                      sourceKey:'q1-2025',  rollforwardMonths:['Jan 2025','Feb 2025','Mar 2025'] },
+  };
+
+  // ── Helpers ───────────────────────────────────────────────────────────────
+
+  fmt(n) {
+    if (n === null || n === undefined) return '—';
+    return Math.abs(n).toLocaleString('en-US');
+  }
+  fmtSigned(n) {
+    if (!n) return '—';
+    const abs = Math.abs(n).toLocaleString('en-US');
+    return n > 0 ? '+' + abs : '−' + abs;
+  }
+  isValidEmail(s) { return /^[^\s@,]+@[^\s@,]+\.[^\s@,]{2,}$/.test(s.trim()); }
+  showToast(message, type) {
+    if (this.state.toastTimer) clearTimeout(this.state.toastTimer);
+    const timer = setTimeout(() => this.setState({ toast: null, toastTimer: null }), 3500);
+    this.setState({ toast: { message, type: type || 'success' }, toastTimer: timer });
+  }
+  getReportLabel(id) {
+    return {
+      'liability-by-source':    'Liability by Source',
+      'daily-liability':        'Daily Liability',
+      'monthly-rollforward':    'Monthly Rollforward',
+      'issuance-cohort':        'Issuance Cohort Summary',
+      'expiration-forecast':    'Expiration Forecast',
+      'cohort-redeem-dev':      'Redemption Development',
+      'cohort-outstanding-dev': 'Outstanding Development',
+    }[id] || id;
+  }
+  getFreqLabel(freq, day) {
+    if (freq === 'daily') return 'daily';
+    if (freq === 'weekly') {
+      const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+      return 'weekly on ' + (days[parseInt(day)] || 'Monday');
+    }
+    const d = parseInt(day), sfx = d===1?'st':d===2?'nd':d===3?'rd':'th';
+    return 'monthly on the ' + d + sfx;
+  }
+  getSuggestedName() {
+    const { activeReport, dateRange } = this.state;
+    return this.getReportLabel(activeReport) + ' – ' + (this.dateRangeConfig[dateRange]?.label || 'Custom');
+  }
+  getEarnSourceRatio(selectedSources, sourceKey) {
+    const all = this.sourceDataMap[sourceKey] || this.sourceDataMap['q1-2025'];
+    const totalEarned = all.reduce((a, r) => a + r.earned, 0);
+    if (!totalEarned) return 1;
+    const selEarned = all.filter(r => selectedSources.includes(r.source)).reduce((a, r) => a + r.earned, 0);
+    return selEarned / totalEarned;
+  }
+  getTableData(reportId, dateRange, cfg, earnSourceFilter, earnRatio) {
+    const ratio = earnRatio || 1;
+    if (reportId === 'liability-by-source') {
+      let rows = (this.sourceDataMap[cfg.sourceKey] || this.sourceDataMap['q1-2025']).map(r => ({
+        ...r, netChange: r.earned - r.redeemed - r.expired + r.posAdj - r.negAdj,
+      }));
+      if (earnSourceFilter) {
+        rows = rows.filter(r => this.EARNING_SOURCES.includes(r.source) ? earnSourceFilter.includes(r.source) : false);
+      }
+      const tot = rows.reduce((a, r) => ({
+        source:'Total', earned:a.earned+r.earned, redeemed:a.redeemed+r.redeemed,
+        expired:a.expired+r.expired, posAdj:a.posAdj+r.posAdj, negAdj:a.negAdj+r.negAdj,
+        netChange:a.netChange+r.netChange, isTotal:true,
+      }), { source:'Total', earned:0, redeemed:0, expired:0, posAdj:0, negAdj:0, netChange:0 });
+      return [...rows, tot];
+    }
+    if (reportId === 'daily-liability') return this.getDailyData(dateRange, ratio);
+    if (reportId === 'monthly-rollforward') {
+      const months = this.rollforwardData.filter(r => cfg.rollforwardMonths.includes(r.period));
+      if (ratio === 1) return months;
+      return months.map(r => {
+        const opening  = Math.round(r.opening  * ratio);
+        const added    = Math.round(r.added    * ratio);
+        const redeemed = Math.round(r.redeemed * ratio);
+        const expired  = Math.round(r.expired  * ratio);
+        const adj      = Math.round(r.adj      * ratio);
+        return { ...r, opening, added, redeemed, expired, adj, closing: opening + added - redeemed - expired + adj };
+      });
+    }
+    if (reportId === 'issuance-cohort') {
+      if (ratio === 1) return this.cohortData;
+      return this.cohortData.map(r => ({
+        ...r,
+        issued:         Math.round(r.issued         * ratio),
+        redeemedToDate: Math.round(r.redeemedToDate * ratio),
+        expiredToDate:  Math.round(r.expiredToDate  * ratio),
+        outstanding:    Math.round(r.outstanding    * ratio),
+      }));
+    }
+    if (reportId === 'expiration-forecast') {
+      if (ratio === 1) return this.forecastBuckets;
+      return this.forecastBuckets.map(r => ({ ...r, estimatedPoints: Math.round(r.estimatedPoints * ratio) }));
+    }
+    if (reportId === 'cohort-redeem-dev') {
+      if (ratio === 1) return this.cohortRedeemDevData;
+      return this.cohortRedeemDevData.map(r => {
+        const s = {}; for (let i=0;i<=12;i++){const k='age'+i; s[k]=r[k]!==null&&r[k]!==undefined?Math.round(r[k]*ratio):r[k];} return {...r,...s};
+      });
+    }
+    if (reportId === 'cohort-outstanding-dev') {
+      if (ratio === 1) return this.cohortOutstandingDevData;
+      return this.cohortOutstandingDevData.map(r => {
+        const s = {}; for (let i=0;i<=12;i++){const k='age'+i; s[k]=r[k]!==null&&r[k]!==undefined?Math.round(r[k]*ratio):r[k];} return {...r,...s};
+      });
+    }
+    return [];
+  }
+  getDailyData(dateRange, earnRatio) {
+    const isFeb = dateRange === 'last-month';
+    const numDays = isFeb ? 28 : 31;
+    const ratio = earnRatio || 1;
+    let balance = Math.round((isFeb ? 2049477 : 2042479) * ratio);
+    const startDate = new Date(isFeb ? '2025-02-01' : '2025-03-01');
+    const data = [];
+    for (let i = 0; i < numDays; i++) {
+      const dow = (startDate.getDay() + i) % 7, isWknd = dow === 0 || dow === 6;
+      const f = isWknd ? 0.44 : 1.0 + Math.sin(i * 1.73 + 0.5) * 0.22;
+      const earned = Math.round(8641 * f * ratio);
+      const redeemed = Math.round(7208 * f * (0.85 + (i % 4) * 0.05) * ratio);
+      const expired = Math.round(1249 * (0.6 + (i % 7) * 0.12) * ratio);
+      const adj = Math.round((i % 5 === 1 ? (180 + i * 8) : i % 5 === 3 ? -(90 + i * 4) : 0) * ratio);
+      const d = new Date(startDate); d.setDate(startDate.getDate() + i);
+      const opening = balance, closing = opening + earned - redeemed - expired + adj;
+      balance = closing;
+      data.push({ date: d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }), opening, earned, redeemed, expired, adj, closing });
+    }
+    return data;
+  }
+  getKpis(dateRange, earnSourceFilter, earnRatio) {
+    const cfg = this.dateRangeConfig[dateRange] || this.dateRangeConfig['last-quarter'];
+    const months = cfg.rollforwardMonths;
+    const lastRow = this.rollforwardData.find(r => r.period === months[months.length - 1]) || this.rollforwardData[this.rollforwardData.length - 1];
+    const src = this.sourceDataMap[cfg.sourceKey] || this.sourceDataMap['q1-2025'];
+    const ratio = earnRatio || 1;
+    const earnedSrc = earnSourceFilter ? src.filter(r => earnSourceFilter.includes(r.source)) : src;
+    return {
+      closing:       Math.round(lastRow.closing * ratio),
+      closingPeriod: lastRow.period,
+      earned:        earnedSrc.reduce((a,r) => a+r.earned, 0),
+      redeemed:      Math.round(src.reduce((a,r) => a+r.redeemed, 0) * ratio),
+      expired:       Math.round(src.reduce((a,r) => a+r.expired, 0) * ratio),
+    };
+  }
+  buildTableRows(data, visCols, allCols, rowClickFn) {
+    return data.map((row, idx) => {
+      const cells = visCols.map(colKey => {
+        const colDef = allCols.find(c => c.key === colKey);
+        if (!colDef) return null;
+        const raw = row[colKey];
+        let value = '—';
+        if (colDef.fmt === 'text' || colDef.fmt === 'period') value = raw || '';
+        else if (colDef.fmt === 'num')        value = raw ? this.fmt(raw) : '—';
+        else if (colDef.fmt === 'signed')     value = this.fmtSigned(raw);
+        else if (colDef.fmt === 'pct')        value = raw !== undefined ? raw.toFixed(1) + '%' : '—';
+        else if (colDef.fmt === 'numOrBlank') value = (raw !== null && raw !== undefined) ? this.fmt(raw) : '—';
+        const isNeg     = colDef.fmt === 'signed' && raw < 0;
+        const isPos     = colDef.fmt === 'signed' && raw > 0;
+        const isZero    = colDef.fmt === 'num' && !raw;
+        const isBlank   = colDef.fmt === 'numOrBlank' && (raw === null || raw === undefined);
+        const isClosed  = colDef.fmt === 'numOrBlank' && raw === 0;
+        return {
+          key: colKey, value, isClosed,
+          cellStyle: {
+            textAlign: colDef.align, padding: '11px 16px', fontSize: '13.5px',
+            color: isBlank ? '#d0cdc8' : isNeg ? '#dc2626' : isPos ? '#16a34a' : isZero ? '#c5c1bc' : '#1a1917',
+            fontWeight: row.isTotal ? 600 : 400,
+            borderBottom: row.isTotal ? 'none' : '1px solid #f3f2f0',
+            whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums',
+          },
+        };
+      }).filter(Boolean);
+      const hasClick = !!rowClickFn && !row.isTotal;
+      return {
+        id: row.source || row.date || row.period || row.cohort || row.bucket || ('r' + idx),
+        isTotal: row.isTotal,
+        cells,
+        onClick:      hasClick ? () => rowClickFn(row) : null,
+        rowStyle:     { ...(row.isTotal ? { background:'#f9f8f6', borderTop:'2px solid #e8e6e2' } : {}), cursor: hasClick ? 'pointer' : 'default' },
+        rowHoverStyle: hasClick ? { background: '#f0f7ff' } : {},
+      };
+    });
+  }
+  toggleEditCol(key) {
+    const { colEditDraft, activeReport } = this.state;
+    if (!colEditDraft) return;
+    if (this.allColumnDefs[activeReport]?.find(c => c.key === key)?.required) return;
+    this.setState({ colEditDraft: colEditDraft.map(c => c.key === key ? { ...c, visible: !c.visible } : c) });
+  }
+  _applyFilter() {
+    const { filterDraft, filterDraftEarnSources, visibleColumns, activeReport } = this.state;
+    const visCols = visibleColumns[activeReport], colKey = filterDraft.colKey || (visCols[0] || '');
+    if (colKey === 'earning-source') {
+      const selected = this.EARNING_SOURCES.filter(name => filterDraftEarnSources[name] !== false);
+      if (selected.length === 0 || selected.length === this.EARNING_SOURCES.length) {
+        this.setState({ showAddFilter: false }); return;
+      }
+      const label = selected.length === 1 ? selected[0] : selected.length + ' of ' + this.EARNING_SOURCES.length + ' sources';
+      this.setState(st => ({ activeFilters: [...st.activeFilters.filter(f => !f.isEarnSource), { id: Date.now(), colKey: 'earning-source', colLabel: 'Earning source', value: label, earnSources: selected, isEarnSource: true }], showAddFilter: false }));
+      return;
+    }
+    if (!filterDraft.value.trim()) return;
+    const col = this.allColumnDefs[activeReport]?.find(c => c.key === colKey);
+    this.setState(st => ({ activeFilters: [...st.activeFilters, { id: Date.now(), colKey, colLabel: col ? col.label : colKey, value: filterDraft.value.trim() }], showAddFilter: false, filterDraft: { colKey: st.filterDraft.colKey, value: '' } }));
+  }
+  _commitEmail() {
+    const raw = this.state.schedEmailInput.replace(/[,\s]/g, '').trim();
+    if (!raw) return;
+    if (!this.isValidEmail(raw)) {
+      this.setState({ schedEmailInvalid: true });
+      setTimeout(() => this.setState({ schedEmailInvalid: false }), 2000);
+      return;
+    }
+    if (!this.state.schedEmails.includes(raw)) {
+      this.setState(st => ({ schedEmails: [...st.schedEmails, raw], schedEmailInput: '', schedEmailInvalid: false }));
+    } else {
+      this.setState({ schedEmailInput: '', schedEmailInvalid: false });
+    }
+  }
+  buildColMenuItems(colMenu, effectiveReport, visibleColumns, sortConfig) {
+    const key = colMenu.key, cols = visibleColumns[effectiveReport], curSort = sortConfig[effectiveReport];
+    const items = [];
+    const act = (label, onClick, danger) => ({
+      isAction:true, isDivider:false, label, onClick,
+      itemStyle: { padding:'7px 14px', fontSize:'13px', color: danger?'#dc2626':'#1a1917', cursor:'pointer', userSelect:'none' },
+      itemHoverStyle: { background: danger?'#fef2f2':'#f9f8f6' },
+    });
+    const div = () => ({ isDivider:true, isAction:false, label:'', onClick:null, itemStyle:{}, itemHoverStyle:{} });
+    if (curSort && curSort.col === key) { items.push(act('Clear sort', () => this.setState(st => ({ sortConfig:{...st.sortConfig,[effectiveReport]:null}, colHeaderMenu:null })))); items.push(div()); }
+    items.push(act('Sort ascending ↑',  () => this.setState(st => ({ sortConfig:{...st.sortConfig,[effectiveReport]:{col:key,dir:'asc'}},  colHeaderMenu:null }))));
+    items.push(act('Sort descending ↓', () => this.setState(st => ({ sortConfig:{...st.sortConfig,[effectiveReport]:{col:key,dir:'desc'}}, colHeaderMenu:null }))));
+    if (cols && cols.indexOf(key) > 0) { items.push(div()); items.push(act('Move to first', () => { const nc=[key,...(cols.filter(k=>k!==key))]; this.setState(st=>({visibleColumns:{...st.visibleColumns,[effectiveReport]:nc},colHeaderMenu:null})); })); }
+    if (!colMenu.required) { items.push(div()); items.push(act('Hide column', () => { this.setState(st=>({visibleColumns:{...st.visibleColumns,[effectiveReport]:(cols||[]).filter(k=>k!==key)},colHeaderMenu:null})); this.showToast('Column hidden'); }, true)); }
+    return items;
+  }
+
+  // ── renderVals ────────────────────────────────────────────────────────────
+
+  renderVals() {
+    const s = this.state;
+    const { activeReport, dateRange } = s;
+    const isForecastTab  = activeReport === 'expiration-forecast';
+    const isCohortTab    = activeReport === 'issuance-cohort';
+    const isDevView      = isCohortTab && s.cohortView === 'development';
+    const effectiveReport = isDevView
+      ? (s.cohortDevSub === 'redemption' ? 'cohort-redeem-dev' : 'cohort-outstanding-dev')
+      : activeReport;
+
+    const cfg     = this.dateRangeConfig[dateRange] || this.dateRangeConfig['last-quarter'];
+    const allCols = this.allColumnDefs[effectiveReport] || [];
+    const visCols = s.visibleColumns[effectiveReport] || [];
+
+    // ── Earning source filter ─────────────────────────────────────────────
+    const earnFilter       = s.activeFilters.find(f => f.isEarnSource);
+    const earnSourceFilter = earnFilter ? earnFilter.earnSources : null;
+    const earnRatio        = earnSourceFilter ? this.getEarnSourceRatio(earnSourceFilter, cfg.sourceKey) : 1;
+
+    // ── Data pipeline ─────────────────────────────────────────────────────
+    const rawData = this.getTableData(effectiveReport, dateRange, cfg, earnSourceFilter, earnRatio);
+    const textFilters = s.activeFilters.filter(f => !f.isEarnSource);
+    const filteredData = textFilters.length === 0 ? rawData : rawData.filter(row => {
+      if (row.isTotal) return false;
+      return textFilters.every(f => { const val = row[f.colKey]; if (val==null) return false; return String(val).toLowerCase().includes(f.value.toLowerCase()); });
+    });
+    const sortCfg = s.sortConfig[effectiveReport];
+    let sortedData = filteredData;
+    if (sortCfg && sortCfg.col) {
+      sortedData = [...filteredData].sort((a,b) => {
+        if (a.isTotal) return 1; if (b.isTotal) return -1;
+        const va=a[sortCfg.col], vb=b[sortCfg.col];
+        if (va==null) return 1; if (vb==null) return -1;
+        const cmp = typeof va==='number' ? va-vb : String(va).localeCompare(String(vb));
+        return sortCfg.dir==='asc' ? cmp : -cmp;
+      });
+    }
+
+    // Cohort snapshot row click → forecast highlight
+    const cohortRowClick = (isCohortTab && s.cohortView === 'snapshot')
+      ? (row) => {
+          const buckets = this.cohortForecastBucketsMap[row.cohort] || [];
+          this.setState({ activeReport:'expiration-forecast', forecastHighlightBuckets:buckets, forecastFromCohort:row.cohort, activeFilters:[], showAddFilter:false, colEditDraft:null, colSearchQuery:'', showColumnEditor:false });
+        }
+      : null;
+
+    const tableRows  = this.buildTableRows(sortedData, visCols, allCols, cohortRowClick);
+    const tableEmpty = sortedData.length === 0 && s.activeFilters.length > 0;
+
+    // ── Table columns (header click, drag, tooltip) ───────────────────────
+    const tableColumns = visCols.map(key => allCols.find(c => c.key === key)).filter(Boolean).map(col => {
+      const isDragging   = s.dragColKey === col.key;
+      const isDragTarget = s.dragOverColKey === col.key && s.dragColKey !== col.key;
+      const isSorted     = sortCfg && sortCfg.col === col.key;
+      return {
+        ...col,
+        draggable: true,
+        sortIndicator: isSorted ? (sortCfg.dir==='asc' ? ' ↑' : ' ↓') : '',
+        thStyle: {
+          textAlign:col.align, padding:'10px 16px', fontSize:'11px', fontWeight:600,
+          letterSpacing:'0.05em', textTransform:'uppercase', whiteSpace:'nowrap',
+          color: isSorted?'#2563eb':'#6b6360', borderBottom:'1px solid #e8e6e2',
+          cursor:'pointer', userSelect:'none',
+          background: isDragTarget?'#eff6ff':'transparent',
+          opacity: isDragging?0.4:1, transition:'background 0.1s, opacity 0.1s',
+          outline: isDragTarget?'2px solid #bfdbfe':'none', outlineOffset:'-2px',
+        },
+        thHoverStyle: { background: isDragTarget?'#eff6ff':'#f0eeeb' },
+        onThClick: (e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          this.setState({ colHeaderMenu:{ key:col.key, label:col.label, x:Math.min(rect.left,(window.innerWidth||1200)-210), y:rect.bottom+4, required:!!col.required }, showDatePicker:false, showDownloadMenu:false, showSavedViewsMenu:false });
+        },
+        onMouseEnter: (e) => { const rect=e.currentTarget.getBoundingClientRect(); this.setState({ tooltip:{ text:col.tooltip, x:Math.min(rect.left,(window.innerWidth||1200)-310), y:rect.bottom+8 } }); },
+        onMouseLeave: () => this.setState({ tooltip:null }),
+        onDragStart: (e) => { e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain',col.key); this.setState({dragColKey:col.key}); },
+        onDragOver:  (e) => { e.preventDefault(); if(s.dragOverColKey!==col.key) this.setState({dragOverColKey:col.key}); },
+        onDrop: (e) => {
+          e.preventDefault();
+          const dk = this.state.dragColKey || e.dataTransfer.getData('text/plain');
+          if (!dk || dk===col.key) { this.setState({dragColKey:null,dragOverColKey:null}); return; }
+          const {visibleColumns:vc} = this.state;
+          const cols = [...(vc[effectiveReport]||[])];
+          const fi=cols.indexOf(dk), ti=cols.indexOf(col.key);
+          if(fi>=0&&ti>=0){cols.splice(fi,1);cols.splice(ti,0,dk);this.setState({visibleColumns:{...vc,[effectiveReport]:cols},dragColKey:null,dragOverColKey:null});}
+          else{this.setState({dragColKey:null,dragOverColKey:null});}
+        },
+        onDragEnd: () => this.setState({dragColKey:null,dragOverColKey:null}),
+      };
+    });
+
+    // ── Column header popover ─────────────────────────────────────────────
+    const colMenu = s.colHeaderMenu;
+    const colMenuItems = colMenu ? this.buildColMenuItems(colMenu, effectiveReport, s.visibleColumns, s.sortConfig) : [];
+    const colMenuStyle = colMenu ? { position:'fixed', left:colMenu.x, top:colMenu.y, zIndex:150, background:'#fff', border:'1px solid #e8e6e2', borderRadius:'8px', boxShadow:'0 4px 20px rgba(0,0,0,0.12)', minWidth:'190px', padding:'4px 0', overflow:'hidden' } : { display:'none' };
+
+    // ── Filter chips ──────────────────────────────────────────────────────
+    const filterChips = s.activeFilters.map(f => ({ ...f, onRemove: () => this.setState(st=>({activeFilters:st.activeFilters.filter(x=>x.id!==f.id)})) }));
+    const addFilterColOptions = [
+      { value: 'earning-source', label: 'Earning source' },
+      ...visCols.map(k=>allCols.find(c=>c.key===k)).filter(Boolean).map(c=>({value:c.key,label:c.label})),
+    ];
+    const filterDraftColKey     = s.filterDraft.colKey || (addFilterColOptions[0]?addFilterColOptions[0].value:'');
+    const isEarnSourceDraft     = filterDraftColKey === 'earning-source';
+    const earnSourceChecklistItems = this.EARNING_SOURCES.map(name => ({
+      name,
+      checked:  s.filterDraftEarnSources[name] !== false,
+      onToggle: () => this.setState(st => ({ filterDraftEarnSources: { ...st.filterDraftEarnSources, [name]: !st.filterDraftEarnSources[name] } })),
+    }));
+
+    // ── Forecast bar chart with highlight ─────────────────────────────────
+    const hl   = s.forecastHighlightBuckets;
+    const activeForecastBuckets = earnRatio !== 1
+      ? this.forecastBuckets.map(r => ({ ...r, estimatedPoints: Math.round(r.estimatedPoints * earnRatio) }))
+      : this.forecastBuckets;
+    const maxV = Math.max(...activeForecastBuckets.map(r=>r.estimatedPoints));
+    const forecastBars = activeForecastBuckets.map(r => {
+      const isDimmed     = hl && !hl.includes(r.bucket);
+      const barH         = Math.max(6, Math.round(174 * r.estimatedPoints / maxV));
+      return {
+        label:      r.bucket,
+        valueLabel: this.fmt(r.estimatedPoints),
+        colStyle:     { flex:1, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'flex-end', gap:'6px' },
+        valLabelStyle:{ fontSize:'12px', fontWeight:600, color:isDimmed?'#b5b0ab':'#1a1917', fontVariantNumeric:'tabular-nums', whiteSpace:'nowrap', transition:'color 0.2s' },
+        barFillStyle: { width:'100%', height:barH+'px', background:isDimmed?'#bfdbfe':'#2563eb', borderRadius:'4px 4px 0 0', transition:'background 0.2s', opacity:isDimmed?0.55:1 },
+        xLabelStyle:  { flex:1, fontSize:'11px', color:isDimmed?'#c5c1bc':'#6b6360', textAlign:'center', lineHeight:1.4, transition:'color 0.2s' },
+      };
+    });
+
+    // ── Forecast back link ────────────────────────────────────────────────
+    const showForecastBackLink = !!s.forecastFromCohort;
+    const forecastBackLabel    = s.forecastFromCohort ? '← Back to ' + s.forecastFromCohort + ' cohort' : '';
+
+    // ── Cohort view toggle ────────────────────────────────────────────────
+    const mkTab = (isActive) => ({
+      padding:'5px 12px', fontSize:'12.5px', fontWeight:500, border:'none', borderRadius:'4px', cursor:'pointer',
+      background: isActive?'#fff':'transparent', color: isActive?'#1a1917':'#6b6360',
+      boxShadow: isActive?'0 1px 3px rgba(0,0,0,0.12)':'none',
+    });
+    const cohortDevDesc = s.cohortDevSub === 'redemption'
+      ? 'Cumulative redeemed · blank = not yet observed'
+      : 'Outstanding balance · blank = not yet observed';
+
+    // ── Home cards ────────────────────────────────────────────────────────
+    const homeCards = [
+      { label:'Earnings',    desc:'Track points issued to customers across all earning event types and campaigns.', onClick:()=>this.setState({currentPage:'coming-soon',comingSoonSection:'Earnings'}),    showBadge:true,  isActive:false },
+      { label:'Redemptions', desc:'See how customers are spending their points and which reward types they prefer.', onClick:()=>this.setState({currentPage:'coming-soon',comingSoonSection:'Redemptions'}), showBadge:true,  isActive:false },
+      { label:'Customers',   desc:'View individual customer balances, activity history, and lifetime point value.',  onClick:()=>this.setState({currentPage:'coming-soon',comingSoonSection:'Customers'}),   showBadge:true,  isActive:false },
+      { label:'Liability',   desc:'Understand your total points liability and how it moves over time.',               onClick:()=>this.setState({currentPage:'dashboard'}),                                    showBadge:false, isActive:true  },
+    ].map(c=>({ ...c, cardStyle:{padding:'22px 24px',background:'#fff',border:'1px solid '+(c.isActive?'#1a1917':'#e8e6e2'),borderRadius:'10px',cursor:'pointer'}, cardHoverStyle:{borderColor:c.isActive?'#2563eb':'#9c9490',background:c.isActive?'#fff':'#fafaf9'} }));
+
+    // ── KPIs ──────────────────────────────────────────────────────────────
+    const kpis = this.getKpis(dateRange, earnSourceFilter, earnRatio);
+
+    // ── Report tabs ───────────────────────────────────────────────────────
+    const reportTabs = [
+      { id:'liability-by-source', label:'By Source'           },
+      { id:'daily-liability',     label:'Daily'               },
+      { id:'monthly-rollforward', label:'Monthly Rollforward' },
+      { id:'issuance-cohort',     label:'Issuance Cohorts'    },
+      { id:'expiration-forecast', label:'Expiration Forecast' },
+    ].map(t => ({
+      ...t,
+      onClick: () => this.setState({ activeReport:t.id, showColumnEditor:false, colEditDraft:null, activeFilters:[], showAddFilter:false, colHeaderMenu:null, forecastHighlightBuckets:null, forecastFromCohort:null }),
+      tabStyle: { padding:'10px 15px', fontSize:'13px', fontWeight:500, whiteSpace:'nowrap', color:t.id===activeReport?'#1a1917':'#6b6360', background:'transparent', border:'none', borderBottom:'2px solid '+(t.id===activeReport?'#1a1917':'transparent'), cursor:'pointer', marginBottom:'-1px' },
+    }));
+
+    // ── Date presets ──────────────────────────────────────────────────────
+    const datePresets = Object.entries(this.dateRangeConfig).map(([key,val]) => ({
+      key, label:val.label,
+      onClick: () => this.setState({dateRange:key,showDatePicker:false}),
+      presetStyle: { padding:'8px 14px', fontSize:'13px', cursor:'pointer', color:key===dateRange?'#2563eb':'#1a1917', background:key===dateRange?'#eff6ff':'transparent', fontWeight:key===dateRange?500:400 },
+    }));
+
+    // ── Column editor panel ───────────────────────────────────────────────
+    const visDefs = visCols.map(k=>allCols.find(c=>c.key===k)).filter(Boolean).map(c=>({...c,visible:true}));
+    const hidDefs = allCols.filter(c=>!visCols.includes(c.key)).map(c=>({...c,visible:false}));
+    const draftAll = s.colEditDraft || [...visDefs, ...hidDefs];
+    const showColSearch = allCols.length > 4;
+    const filteredDraft = s.colSearchQuery.trim() ? draftAll.filter(c=>c.label.toLowerCase().includes(s.colSearchQuery.toLowerCase())) : draftAll;
+    const editColRows = filteredDraft.map(col => {
+      const isPanelTarget = s.colPanelDragOverKey===col.key && s.colPanelDragKey!==col.key && col.visible;
+      return {
+        ...col, isRequired:!!col.required, draggableInPanel:col.visible,
+        onToggle: () => {
+          const draft = this.state.colEditDraft || draftAll;
+          if (this.allColumnDefs[effectiveReport]?.find(c=>c.key===col.key)?.required) return;
+          this.setState({ colEditDraft: draft.map(c=>c.key===col.key?{...c,visible:!c.visible}:c) });
+        },
+        editRowStyle: { display:'flex', alignItems:'center', gap:'8px', padding:'8px 14px', borderBottom:'1px solid #f9f8f6', opacity:col.visible?1:0.5, background:isPanelTarget?'#eff6ff':'transparent', borderLeft:'2px solid '+(isPanelTarget?'#bfdbfe':'transparent') },
+        dragHandleStyle: { fontSize:'14px', color:col.visible?'#c5c1bc':'#e8e6e2', cursor:col.visible?'grab':'default', flexShrink:0, lineHeight:1, userSelect:'none', padding:'0 2px' },
+        colLabelStyle: { fontSize:'13px', color:col.visible?'#1a1917':'#9c9490', fontWeight:col.visible?500:400, flex:1, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' },
+        onPanelDragStart: (e) => { if(!col.visible){e.preventDefault();return;} e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain',col.key); this.setState({colPanelDragKey:col.key}); },
+        onPanelDragOver:  (e) => { if(!col.visible) return; e.preventDefault(); if(s.colPanelDragOverKey!==col.key) this.setState({colPanelDragOverKey:col.key}); },
+        onPanelDrop: (e) => {
+          e.preventDefault();
+          const dk = this.state.colPanelDragKey || e.dataTransfer.getData('text/plain');
+          if (!dk||dk===col.key){this.setState({colPanelDragKey:null,colPanelDragOverKey:null});return;}
+          const draft = this.state.colEditDraft || draftAll;
+          const vis=draft.filter(c=>c.visible), hid=draft.filter(c=>!c.visible);
+          const fi=vis.findIndex(c=>c.key===dk), ti=vis.findIndex(c=>c.key===col.key);
+          if(fi>=0&&ti>=0){const nv=[...vis];const m=nv.splice(fi,1)[0];nv.splice(ti,0,m);this.setState({colEditDraft:[...nv,...hid],colPanelDragKey:null,colPanelDragOverKey:null});}
+          else{this.setState({colPanelDragKey:null,colPanelDragOverKey:null});}
+        },
+        onPanelDragEnd: () => this.setState({colPanelDragKey:null,colPanelDragOverKey:null}),
+      };
+    });
+
+    // ── Saved views ───────────────────────────────────────────────────────
+    const savedViewItems = s.savedViews.map(v => ({
+      ...v,
+      onLoad: () => { this.setState(st=>({activeReport:v.report,dateRange:v.dateRange,visibleColumns:{...st.visibleColumns,[v.report]:v.columns},showSavedViewsMenu:false})); this.showToast('Loaded "'+v.name+'"'); },
+      onDelete: (e) => { e.stopPropagation(); this.setState(st=>({savedViews:st.savedViews.filter(x=>x.id!==v.id)})); },
+      itemStyle: { display:'flex', alignItems:'center', gap:'8px', padding:'9px 13px', cursor:'pointer', borderBottom:'1px solid #f9f8f6' },
+    }));
+
+    // ── Schedule ──────────────────────────────────────────────────────────
+    const formatOptions = ['PDF','CSV','Excel'].map(fmt => ({
+      label:fmt, onSelect:()=>this.setState({schedFormat:fmt.toLowerCase()}),
+      btnStyle: { padding:'7px 14px', fontSize:'13px', fontWeight:500, color:s.schedFormat===fmt.toLowerCase()?'#1d4ed8':'#374151', background:s.schedFormat===fmt.toLowerCase()?'#eff6ff':'#fff', border:'1px solid '+(s.schedFormat===fmt.toLowerCase()?'#93c5fd':'#e8e6e2'), borderRadius:'6px', cursor:'pointer' },
+    }));
+    const schedEmailChips = s.schedEmails.map(email => ({
+      email,
+      chipStyle: { display:'inline-flex', alignItems:'center', padding:'3px 8px', background:'#eff6ff', borderRadius:'4px', fontSize:'12px', color:'#1d4ed8', fontWeight:500, gap:'2px' },
+      onRemove: () => this.setState(st=>({schedEmails:st.schedEmails.filter(e=>e!==email)})),
+    }));
+    const weekdayOptions  = [{value:'1',label:'Monday'},{value:'2',label:'Tuesday'},{value:'3',label:'Wednesday'},{value:'4',label:'Thursday'},{value:'5',label:'Friday'},{value:'6',label:'Saturday'},{value:'0',label:'Sunday'}];
+    const monthDayOptions = Array.from({length:28},(_,i)=>{const d=i+1,sfx=d===1?'st':d===2?'nd':d===3?'rd':'th';return{value:String(d),label:d+sfx};});
+    const activeScheduleItems = s.activeSchedules.map(sc=>({...sc,emailList:sc.emails.join(', '),onDelete:()=>this.setState(st=>({activeSchedules:st.activeSchedules.filter(x=>x.id!==sc.id)}))}));
+
+    // ── Tooltip + toast ───────────────────────────────────────────────────
+    const tooltipStyle = s.tooltip ? { position:'fixed', left:s.tooltip.x, top:s.tooltip.y, zIndex:1000, background:'#1a1917', color:'#fff', fontSize:'12px', lineHeight:1.5, padding:'8px 12px', borderRadius:'6px', maxWidth:'290px', pointerEvents:'none', boxShadow:'0 2px 10px rgba(0,0,0,0.22)' } : { display:'none' };
+    const toastStyle   = s.toast ? { position:'fixed', bottom:'24px', right:'24px', zIndex:1000, background:'#1a1917', color:'#fff', padding:'11px 16px', borderRadius:'8px', fontSize:'13px', fontWeight:500, display:'flex', alignItems:'center', gap:'9px', boxShadow:'0 4px 18px rgba(0,0,0,0.18)', animation:'toast-in 0.2s ease' } : { display:'none' };
+    const toastDotStyle = { width:'7px', height:'7px', borderRadius:'50%', flexShrink:0, background: s.toast?.type==='error'?'#f87171':'#4ade80' };
+
+    return {
+      // Page nav
+      isHome: s.currentPage==='home', isDashboard: s.currentPage==='dashboard', isComingSoon: s.currentPage==='coming-soon',
+      comingSoonSection: s.comingSoonSection,
+      goHome: () => this.setState({currentPage:'home',colHeaderMenu:null}),
+      homeCards,
+
+      // KPIs
+      kpiClosing: this.fmt(kpis.closing), kpiClosingPeriod: kpis.closingPeriod,
+      kpiEarned: this.fmt(kpis.earned), kpiRedeemed: this.fmt(kpis.redeemed), kpiExpired: this.fmt(kpis.expired),
+
+      // Tabs + date
+      reportTabs, dateRangeLabel: cfg.label,
+      dateLabel:           isForecastTab ? '' : (dateRange==='custom' ? s.customStart+' – '+s.customEnd : cfg.dateLabel),
+      controlsBarTitle:    this.getReportLabel(effectiveReport),
+      reportTitle:         this.getReportLabel(activeReport),
+      showDateRangePicker: !isForecastTab,
+      isForecastTab,
+      forecastChartSubtitle: 'Projected points expiring · ' + this.fmt(activeForecastBuckets.reduce((a,r)=>a+r.estimatedPoints,0)) + ' pts across 12 cohorts',
+      forecastEstimateLabel: 'Estimate · based on Mar 2025 closing balances',
+      onForecastInfoHover: (e) => { const r=e.currentTarget.getBoundingClientRect(); this.setState({tooltip:{text:'Based on Mar 2025 closing balances and a 365-day expiration policy from issuance. Each bar maps 1:1 to one cohort\'s maturity month — no approximation.',x:Math.max(8,r.right-290),y:r.bottom+8}}); },
+      onForecastInfoLeave: () => this.setState({tooltip:null}),
+      forecastBars, showForecastBackLink, forecastBackLabel,
+      onForecastBack: () => this.setState({activeReport:'issuance-cohort',forecastHighlightBuckets:null,forecastFromCohort:null}),
+
+      showDatePicker: s.showDatePicker,
+      toggleDatePicker: () => this.setState(st=>({showDatePicker:!st.showDatePicker,showDownloadMenu:false,showSavedViewsMenu:false,colHeaderMenu:null})),
+      datePresets, isCustomRange: dateRange==='custom',
+      customStart: s.customStart, customEnd: s.customEnd,
+      onCustomStartChange: (e)=>this.setState({customStart:e.target.value}),
+      onCustomEndChange:   (e)=>this.setState({customEnd:  e.target.value}),
+
+      // Cohort toggle
+      showCohortViewToggle:      isCohortTab,
+      showCohortDevSubToggle:    isCohortTab && s.cohortView==='development',
+      showCohortSnapshotClickHint: isCohortTab && s.cohortView==='snapshot',
+      cohortSnapshotBtnStyle:    mkTab(s.cohortView==='snapshot'),
+      cohortDevBtnStyle:         mkTab(s.cohortView==='development'),
+      cohortRedemptionBtnStyle:  mkTab(s.cohortDevSub==='redemption'),
+      cohortOutstandingBtnStyle: mkTab(s.cohortDevSub==='outstanding'),
+      cohortDevDesc,
+      setCohortSnapshot:    () => this.setState({cohortView:'snapshot',    activeFilters:[],showAddFilter:false,colHeaderMenu:null}),
+      setCohortDevelopment: () => this.setState({cohortView:'development',  activeFilters:[],showAddFilter:false,colHeaderMenu:null}),
+      setCohortRedemption:  () => this.setState({cohortDevSub:'redemption',  activeFilters:[],colHeaderMenu:null}),
+      setCohortOutstanding: () => this.setState({cohortDevSub:'outstanding', activeFilters:[],colHeaderMenu:null}),
+
+      // Table
+      tableColumns, tableRows, tableEmpty,
+
+      // Column menu
+      showColMenu: !!colMenu, colMenuStyle, colMenuItems,
+
+      // Filters
+      filterChips, hasMultipleFilters: s.activeFilters.length>1,
+      showAddFilter: s.showAddFilter, filterDraftColKey, filterDraftValue: s.filterDraft.value, addFilterColOptions,
+      showFilterTextInput: !isEarnSourceDraft,
+      showEarnSourceChecklist: isEarnSourceDraft,
+      earnSourceChecklistItems,
+      toggleAddFilter: () => {
+        const fk = addFilterColOptions[0]?addFilterColOptions[0].value:'';
+        const initES = fk === 'earning-source' ? Object.fromEntries(this.EARNING_SOURCES.map(n=>[n,true])) : {};
+        this.setState(st=>({showAddFilter:!st.showAddFilter,filterDraft:{colKey:fk,value:''},filterDraftEarnSources:initES}));
+      },
+      closeAddFilter: ()=>this.setState({showAddFilter:false}),
+      onFilterColChange: (e) => {
+        const nk = e.target.value;
+        const initES = nk === 'earning-source' ? Object.fromEntries(this.EARNING_SOURCES.map(n=>[n,true])) : {};
+        this.setState(st=>({filterDraft:{...st.filterDraft,colKey:nk},filterDraftEarnSources:initES}));
+      },
+      onFilterValueChange: (e)=>this.setState(st=>({filterDraft:{...st.filterDraft,value: e.target.value}})),
+      onFilterKeyDown:     (e)=>{ if(e.key==='Enter') this._applyFilter(); },
+      applyFilter:         ()=>this._applyFilter(),
+      clearAllFilters:     ()=>this.setState({activeFilters:[]}),
+      addFilterBtnStyle: { display:'inline-flex', alignItems:'center', gap:'3px', padding:'3px 10px', fontSize:'12px', fontWeight:500, border:'1px dashed', color:s.showAddFilter?'#1d4ed8':'#374151', background:s.showAddFilter?'#eff6ff':'none', borderColor:s.showAddFilter?'#93c5fd':'#d0cdc8', borderRadius:'20px', cursor:'pointer' },
+
+      // Column editor
+      showColumnEditor: s.showColumnEditor, editColRows, showColSearch, colSearchQuery: s.colSearchQuery,
+      onColSearchChange: (e)=>this.setState({colSearchQuery:e.target.value}),
+      openColumnEditor: () => {
+        const vd = visCols.map(k=>allCols.find(c=>c.key===k)).filter(Boolean).map(c=>({...c,visible:true}));
+        const hd = allCols.filter(c=>!visCols.includes(c.key)).map(c=>({...c,visible:false}));
+        this.setState({showColumnEditor:true,colEditDraft:[...vd,...hd],colSearchQuery:''});
+      },
+      closeColumnEditor: ()=>this.setState({showColumnEditor:false,colEditDraft:null,colSearchQuery:''}),
+      applyColumnEdit: () => {
+        const draft = this.state.colEditDraft;
+        if (!draft) return;
+        const newVis = draft.filter(c=>c.visible).map(c=>c.key);
+        if (newVis.length===0) return;
+        this.setState(st=>({visibleColumns:{...st.visibleColumns,[effectiveReport]:newVis},showColumnEditor:false,colEditDraft:null,colSearchQuery:''}));
+        this.showToast('Columns updated');
+      },
+
+      // Save view
+      showSaveModal: s.showSaveModal, saveViewName: s.saveViewName,
+      hasSavedViews: s.savedViews.length>0, noSavedViews: s.savedViews.length===0,
+      showSavedViewsMenu: s.showSavedViewsMenu, savedViewItems,
+      openSaveModal:        ()=>this.setState({showSaveModal:true,saveViewName:this.getSuggestedName()}),
+      closeSaveModal:       ()=>this.setState({showSaveModal:false}),
+      onSaveViewNameChange: (e)=>this.setState({saveViewName:e.target.value}),
+      saveView: () => {
+        const {saveViewName,savedViews}=this.state;
+        if(!saveViewName.trim()) return;
+        this.setState({savedViews:[...savedViews,{id:Date.now(),name:saveViewName.trim(),report:activeReport,reportLabel:this.getReportLabel(activeReport),dateRange,dateLabel:cfg.label,columns:[...visCols]}],showSaveModal:false,saveViewName:''});
+        this.showToast('View saved');
+      },
+      toggleSavedViewsMenu: ()=>this.setState(st=>({showSavedViewsMenu:!st.showSavedViewsMenu,showDatePicker:false,showDownloadMenu:false,colHeaderMenu:null})),
+
+      // Download
+      showDownloadMenu: s.showDownloadMenu,
+      toggleDownloadMenu: ()=>this.setState(st=>({showDownloadMenu:!st.showDownloadMenu,showDatePicker:false,showSavedViewsMenu:false,colHeaderMenu:null})),
+      downloadOptions: ['CSV','PDF','Excel (.xlsx)'].map(label=>({ label, onClick:()=>{ this.setState({showDownloadMenu:false,downloading:true}); setTimeout(()=>{this.setState({downloading:false});this.showToast('Downloaded as '+label);},1300); } })),
+      downloadBtnStyle: { display:'flex', alignItems:'center', gap:'5px', padding:'6px 11px', fontSize:'12.5px', fontWeight:500, color:s.downloading?'#9c9490':'#374151', background:'#fff', border:'1px solid #e8e6e2', borderRadius:'6px', cursor:s.downloading?'default':'pointer' },
+      downloadBtnLabel: s.downloading?'Downloading…':'Download',
+
+      // Schedule
+      showScheduleModal: s.showScheduleModal,
+      schedFreq:s.schedFreq, schedDay:s.schedDay, schedTime:s.schedTime, schedEmailInput:s.schedEmailInput,
+      schedEmailBoxStyle: { border:'1px solid '+(s.schedEmailInvalid?'#ef4444':'#d0cdc8'), borderRadius:'6px', padding:'6px 8px', background:'#fff', display:'flex', flexWrap:'wrap', gap:'5px', minHeight:'42px', cursor:'text', transition:'border-color 0.15s' },
+      schedEmailChips, schedEmailPlaceholder: s.schedEmails.length===0?'name@company.com':'',
+      showSchedEmailError: s.schedEmailInvalid, showSchedEmailHint: !s.schedEmailInvalid,
+      schedIsWeekly:  s.schedFreq==='weekly',
+      schedIsMonthly: s.schedFreq==='monthly',
+      weekdayOptions, monthDayOptions, formatOptions,
+      openScheduleModal:   ()=>this.setState({showScheduleModal:true}),
+      closeScheduleModal:  ()=>this.setState({showScheduleModal:false}),
+      onSchedFreqChange:   (e)=>this.setState({schedFreq:e.target.value}),
+      onSchedDayChange:    (e)=>this.setState({schedDay: e.target.value}),
+      onSchedTimeChange:   (e)=>this.setState({schedTime:e.target.value}),
+      onSchedEmailInput:   (e)=>this.setState({schedEmailInput:e.target.value,schedEmailInvalid:false}),
+      focusEmailInput:     ()=>{ const el=document.getElementById('sched-email-input'); if(el) el.focus(); },
+      onSchedEmailKeyDown: (e)=>{ if(e.key==='Enter'||e.key===','||e.key===' '){e.preventDefault();this._commitEmail();}else if(e.key==='Backspace'&&!this.state.schedEmailInput&&this.state.schedEmails.length>0){this.setState(st=>({schedEmails:st.schedEmails.slice(0,-1)}));} },
+      onSchedEmailBlur:    ()=>{ if(this.state.schedEmailInput.trim()) this._commitEmail(); },
+      confirmSchedule: () => {
+        const {schedFreq,schedDay,schedTime,schedEmails,schedFormat}=this.state;
+        if(schedEmails.length===0){this.showToast('Add at least one recipient','error');return;}
+        this.setState(st=>({activeSchedules:[...st.activeSchedules,{id:Date.now(),reportLabel:this.getReportLabel(activeReport),freq:schedFreq,freqLabel:this.getFreqLabel(schedFreq,schedDay),time:schedTime,emails:[...schedEmails],format:schedFormat.toUpperCase()}],showScheduleModal:false}));
+        this.showToast('Report scheduled');
+      },
+      hasActiveSchedules: s.activeSchedules.length>0, activeScheduleItems,
+
+      // Popovers
+      showAnyPopover: s.showDatePicker||s.showDownloadMenu||s.showSavedViewsMenu||!!s.colHeaderMenu,
+      closePopovers:  ()=>this.setState({showDatePicker:false,showDownloadMenu:false,showSavedViewsMenu:false,colHeaderMenu:null}),
+
+      tooltipStyle, tooltipText: s.tooltip?s.tooltip.text:'',
+      toastStyle, toastDotStyle, toastMessage: s.toast?s.toast.message:'',
+    };
+  }
+}
+</script>
+</body>
+</html>
